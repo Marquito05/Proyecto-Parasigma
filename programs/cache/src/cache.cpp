@@ -1,30 +1,82 @@
 #include "../include/cache.hpp"
 #include "../../../include/env_config.hpp" // leerVariableEnv()
 #include "../../../include/json_simple.hpp"
+#include "../../../include/utils.hpp"
 
 #include <iostream>
+#include <chrono>
+#include <cstddef>
+#include <string>
 
-// =============================================================================================
-//  VERSIÓN PROVISORIA: la reemplaza la PARTE 2 (ver PARTE2.md)
-//  Todavía no hay caché: todas las consultas son CACHE MISS y se le preguntan al motor.
-//  Sirve para que el sistema funcione de punta a punta mientras se completa la PARTE 2.
-// =============================================================================================
+static double milisegundos(std::chrono::steady_clock::time_point start, std::chrono::steady_clock::time_point end) {
+    return std::chrono::duration<double, std::milli>(end - start).count();
+}
+
+// FIFO insertion
+static void guardarEnCache(MemoriaCache &cache, const std::string &query, long long topk, const std::string &resultados) {
+    if (cache.capacidad <= 0) return;                              
+    if (cache.entradas.find(query) != cache.entradas.end()) return;
+
+    const std::size_t capacidad = static_cast<std::size_t>(cache.capacidad);
+    while (cache.entradas.size() >= capacidad && !cache.orden.empty()) {
+        cache.entradas.erase(cache.orden.front()); 
+        cache.orden.pop();
+    }
+
+    EntradaCache entrada;
+    entrada.topk = topk;
+    entrada.respuesta = resultados;
+    cache.entradas[query] = entrada;
+    cache.orden.push(query);
+}
 
 bool iniciarCache(MemoriaCache &cache) {
-    // PARTE 2: leer CACHE_SIZE con leerVariableEnv("CACHE_SIZE") y validar que sea un entero positivo.
-    cache.capacidad = 0;
+    const std::string valor = leerVariableEnv("CACHE_SIZE");
+    bool valido = !valor.empty() && isdigit_string(valor) && valor.size() <= 9;
+    int numero = 0;
+    if (valido) {
+        numero = std::stoi(valor);
+        valido = numero > 0;
+    }
+
+    if (!valido) {
+        std::cerr << "[CACHE] ERROR! CACHE_SIZE debe ser un entero positivo (valor actual: " << valor << ")\n";
+        return false;
+    }
+
+    cache.capacidad = numero;
+    cache.entradas.clear();
+    while (!cache.orden.empty()) cache.orden.pop();
     return true;
 }
 
 bool atenderConsulta(MemoriaCache &cache, ProcesoHijo &motor, const std::string &consulta, std::string &respuesta) {
-    // PARTE 2: antes de preguntarle al motor, buscar la consulta en la caché (CACHE HIT), medir
-    // tiempo_cache_ms y guardar los resultados del motor respetando CACHE_SIZE y la política de reemplazo.
-
+    const auto start = std::chrono::steady_clock::now();
     std::string query;
     leerCampoTexto(consulta, "query", query);
 
-    // 1. Preguntarle al motor por el pipe y esperar su respuesta:
-    //    {"query":"...","tiempo_motor_ms":24.5,"topk":3,"respuesta":[...]}
+    // CACHE HIT
+    auto it = cache.entradas.find(query);
+    if (it != cache.entradas.end()) {
+        const long long topk = it->second.topk;
+        const std::string &resultados = it->second.respuesta;
+        const double tiempoCache = milisegundos(start, std::chrono::steady_clock::now());
+
+        ObjetoJSON mensaje;
+        mensaje.agregarTexto("query", query);
+        mensaje.agregarTexto("origen_respuesta", "CACHE");
+        mensaje.agregarNumero("tiempo_cache_ms", tiempoCache);
+        mensaje.agregarNumero("tiempo_motor_ms", 0);
+        mensaje.agregarEntero("topk", topk);
+        mensaje.agregarJSON("respuesta", resultados);
+        respuesta = mensaje.texto();
+        return true;
+    }
+
+
+    // CACHE MISS
+    const double tiempoBusquedaLocal = milisegundos(start, std::chrono::steady_clock::now());
+
     std::string respuestaMotor;
     if (!consultarProceso(motor, consulta, respuestaMotor)) return false;
 
@@ -35,11 +87,14 @@ bool atenderConsulta(MemoriaCache &cache, ProcesoHijo &motor, const std::string 
     leerCampoEntero(respuestaMotor, "topk", topk);
     leerCampoJSON(respuestaMotor, "respuesta", resultados);
 
-    // 2. Armar la respuesta para el BUSCADOR
+    const auto inicioGuardado = std::chrono::steady_clock::now();
+    guardarEnCache(cache, query, topk, resultados);
+    const double tiempoCache = tiempoBusquedaLocal + milisegundos(inicioGuardado, std::chrono::steady_clock::now());
+
     ObjetoJSON mensaje;
     mensaje.agregarTexto("query", query);
     mensaje.agregarTexto("origen_respuesta", "MOTOR_BUSQUEDA");
-    mensaje.agregarNumero("tiempo_cache_ms", 0);
+    mensaje.agregarNumero("tiempo_cache_ms", tiempoCache);
     mensaje.agregarNumero("tiempo_motor_ms", tiempoMotor);
     mensaje.agregarEntero("topk", topk);
     mensaje.agregarJSON("respuesta", resultados);

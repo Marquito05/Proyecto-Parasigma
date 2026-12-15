@@ -9,16 +9,21 @@
 #include "../../../include/ipc.hpp"
 
 #include <string>
+#include <map>
+#include <queue>
+
+struct EntradaCache {
+    long long topk = 0;
+    std::string respuesta = "[]";
+};
 
 // Memoria caché: guarda como máximo 'capacidad' consultas distintas, cada una con su resultado
 struct MemoriaCache {
-    int capacidad = 0; // CACHE_SIZE
-
-    // PARTE 2: agregar aquí las estructuras para guardar las consultas y aplicar la política de
-    // reemplazo. Por ejemplo, para FIFO:
-    //   std::map<std::string, std::string> resultados;  // query -> arreglo "respuesta" guardado
-    //   std::queue<std::string> orden;                   // orden de llegada (sale el más antiguo)
+    int capacidad = 0;                      // CACHE SIZE
+    std::map<std::string, EntradaCache> entradas;   // query -> resultado
+    std::queue<std::string> orden;                  // FIFO
 };
+
 
 // Lee CACHE_SIZE del .env, valida que sea un entero positivo y deja la caché vacía.
 // Retorna false (y muestra el error por std::cerr) si la variable falta o no es válida.

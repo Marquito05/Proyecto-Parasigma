@@ -1,0 +1,10 @@
+{"fecha_hora":"2026-12-15 17:46:14.276","pid":15573,"query":"hola","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0048,"tiempo_motor_ms":0,"tiempo_total_ms":0.3854,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-15 17:47:44.476","pid":16298,"query":"computador","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0049,"tiempo_motor_ms":0,"tiempo_total_ms":0.2859,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-15 17:50:58.511","pid":17591,"query":"computador","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0062,"tiempo_motor_ms":0,"tiempo_total_ms":0.4714,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-15 17:54:31.611","pid":18749,"query":"computador","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0441,"tiempo_motor_ms":0,"tiempo_total_ms":0.3817,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-15 17:55:48.008","pid":19548,"query":"computador","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0352,"tiempo_motor_ms":0,"tiempo_total_ms":0.3063,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-15 17:55:53.161","pid":19548,"query":"sistema operativo","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0322,"tiempo_motor_ms":0,"tiempo_total_ms":0.2742,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-15 17:55:59.311","pid":19548,"query":"memoria","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0396,"tiempo_motor_ms":0,"tiempo_total_ms":0.273,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-15 17:56:09.821","pid":19548,"query":"computador","origen_respuesta":"CACHE","tiempo_cache_ms":0.0391,"tiempo_motor_ms":0,"tiempo_total_ms":0.162,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-15 17:56:14.708","pid":19548,"query":"procesos","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0438,"tiempo_motor_ms":0,"tiempo_total_ms":0.2991,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-15 17:56:18.725","pid":19548,"query":"computador","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0413,"tiempo_motor_ms":0,"tiempo_total_ms":0.2348,"cantidad_resultados":0}
