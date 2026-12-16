@@ -9,14 +9,19 @@ Docente: Dr. Luis Veas-Castillo · **Entrega 4**
 - Agustin Cortes
 ---
 ## Index
+## Index
 - [1. Proposito de la aplicación](#1-propósito-de-la-aplicación)
 - [2. Requisitos](#2-requisitos)
 - [3. Cómo Compilar y ejecutar](#3-cómo-compilar-y-ejecutar)
 - [4. Descripcion de variables de entorno](#4-descripcion-de-variables-de-entorno)
 - [5. Formato de los archivos de datos](#5-formato-de-los-archivos-de-datos)
 - [6. Funcionamiento de subprogramas](#6-funcionamiento-de-subprogramas)
-- [7. Estructuras de datos](#7-estructuras-de-datos)
-- [8. Estructura del repositorio](#8-estructura-del-repositorio)
+- [7. Estructuras de datos](#7-estructuras-de-datos-modelsh)
+- [8. Análisis de rendimiento del índice invertido](#8-análisis-de-rendimiento-del-índice-invertido-entrega-4-parte-a)
+- [9. Estadísticas del juego multiplayer](#9-estadísticas-del-juego-multiplayer-entrega-4-parte-b)
+- [10. Arquitectura general, instalación y evidencias](#10-arquitectura-general-instalación-y-evidencias)
+- [11. Estructura del repositorio](#11-estructura-del-repositorio)
+  
 ## 1. Propósito de la aplicación
 Este repositorio contiene el primer módulo del sistema **SistOpe**: el **Administrador de Usuarios y Perfiles**.
 Es una aplicación de consola escrita en C++ que permite gestionar las dos entidades base sobre las que se construirán los módulos siguientes del curso:
