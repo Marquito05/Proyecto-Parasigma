@@ -1,6 +1,6 @@
 # SistOpe - Módulo "Administrador de Usuarios y Perfiles"
 **INFO198 - Sistemas Operativos** · Universidad Austral de Chile
-Docente: Dr. Luis Veas-Castillo · **Entrega 1**
+Docente: Dr. Luis Veas-Castillo · **Entrega 4**
 **Grupo:** Parasigma
 **Integrantes:**
 - Marco Peralta
@@ -96,6 +96,10 @@ La interfaz muestra un título, el **usuario** y su **perfil**, y luego las opci
 
 9) Buscador SistOpe                 (según permisos del perfil; llama a ./bin/buscador, ver sección 6, apartado 3)
 
+10) Estadísticas del juego multiplayer (según permisos del perfil; ejecuta python/estadisticas_juego.py desde el menú)
+
+11) Análisis de rendimiento del índice invertido (según permisos del perfil; llama a ./bin/coordinador_rendimiento)
+
 0) Salir
 ```
 
@@ -141,6 +145,11 @@ La configuración se define en el archivo **`.env`**, ubicado en la raíz del pr
 | `PATH_LOG_BUSCADOR`  | Ruta de archivo    | Log de consultas del buscador, en formato JSONL. Se agregan registros al final; su carpeta debe existir. | Sin valor por defecto; en el `.env` del repositorio: `data/log_buscador.jsonl` |
 | `PATH_ANALISIS_BUSCADOR` | Ruta de archivo | Programa Python que genera el gráfico de rendimiento de la caché a partir del log. El menú lo ejecuta al cerrar el buscador. | Sin valor por defecto; en el `.env` del repositorio: `python/analisis_buscador.py` |
 | `PATH_GRAFICOS_BUSCADOR` | Ruta de carpeta | Carpeta donde se guarda el gráfico (PNG) del análisis de la caché. | Sin valor por defecto; en el `.env` del repositorio: `resultados/graficos_buscador` |
+| `ESTADISTICAS_JUEGO_SCRIPT` | Ruta de archivo | Script Python que procesa el log del juego multiplayer y genera los gráficos estadísticos desde la opción 10 del menú | Sin valor por defecto; en .env del repositorio: python/estadisticas_juego.py |
+| `COORDINADOR_RENDIMIENTO_PROGRAM` | Ruta de ejecutable | Programa coordinador en C++ que ejecuta el índice invertido variando N_THREADS, mide tiempos y llama al análisis en Python desde la opción 11 del menú | Sin valor por defecto; en el .env del repositorio: ./bin/coordinador_rendimiento |
+| `PATH_LOG_RENDIMIENTO` | Ruta de archivo | Archivo CSV donde el coordinador registra cada ejecución del índice invertido (ID, inicio, término, threads, libros y tiempo) | Sin valor por defecto; en el .env del repositorio: data/log_rendimiento_indice.csv |
+| `PATH_ANALISIS_RENDIMIENTO` | Ruta de archivo | Script Python invocado automáticamente por el coordinador para calcular métricas y generar los gráficos de rendimiento del índice | Sin valor por defecto; en el .env del repositorio: python/analisis_rendimiento_indice.py |
+| `PATH_GRAFICOS_RENDIMIENTO` | Ruta de carpeta | Carpeta donde se guardan las imágenes PNG generadas por el análisis de rendimiento del índice invertido | Sin valor por defecto; en .env del repositorio: resultados/graficos_rendimiento |
 
 El buscador también usa `INDICE_FILE` y `MAPA_LIBROS_FILE` de la Entrega 3: cumplen la función de las variables `PATH_INDICE_INVERTIDO` y `PATH_MAPA_LIBROS` sugeridas en la Entrega 4, por eso se conservaron. Las variables se leen del archivo `.env` (no de `export`): para probar otro `CACHE_SIZE` o `TOPK`, se cambia el valor en el `.env`.
 
@@ -168,6 +177,11 @@ TOPK=3
 PATH_LOG_BUSCADOR=data/log_buscador.jsonl
 PATH_ANALISIS_BUSCADOR=python/analisis_buscador.py
 PATH_GRAFICOS_BUSCADOR=resultados/graficos_buscador
+ESTADISTICAS_JUEGO_SCRIPT=python/estadisticas_juego.py
+COORDINADOR_RENDIMIENTO_PROGRAM=./bin/coordinador_rendimiento
+PATH_LOG_RENDIMIENTO=data/log_rendimiento_indice.csv
+PATH_ANALISIS_RENDIMIENTO=python/analisis_rendimiento_indice.py
+PATH_GRAFICOS_RENDIMIENTO=resultados/graficos_rendimiento
 ```
 
 **Ejemplo con rutas absolutas:**
@@ -485,7 +499,54 @@ Ambos conjuntos se mantienen en memoria como **arreglos dinámicos de structs** 
 - `std::map<int,int> id_table` - mapea *ID de usuario* → *posición en el arreglo*.
 - `std::map<std::string,int> name_table` - mapea *nombre de perfil* → *posición en el arreglo*.
 ---
-## 8. Estructura del repositorio
+## 8. Análisis de rendimiento del índice invertido (Entrega 4, Parte A)
+
+### 8.1 Ejecución automática y configuración
+Al seleccionar la opción **11) Analisis de rendimiento del indice invertido**, el menú invoca el coordinador externo definido en `COORDINADOR_RENDIMIENTO_PROGRAM` (`./bin/coordinador_rendimiento`)[cite: 7, 13].
+
+El coordinador recorre el arreglo `CANT_THREADS[] = {1, 2, 4, 8, 16}`, actualiza temporalmente `N_THREADS` en `.env` (restaurando el valor original al finalizar), ejecuta `./bin/indice_invertido` sobre el mismo conjunto de libros (`LIBROS_DIR`) y espera a que cada proceso termine antes de iniciar el siguiente[cite: 7, 13].
+
+### 8.2 Medición de tiempos y log CSV
+Cada ejecución se mide con un reloj monotónico (`std::chrono::steady_clock`) desde antes de lanzar el proceso hasta su término, registrando el tiempo total en segundos (`T = término - inicio`)[cite: 7, 13].
+
+Los resultados se guardan en el archivo definido por `PATH_LOG_RENDIMIENTO` (`data/log_rendimiento_indice.csv`) con las columnas:
+`ID,Inicio,Termino,Threads,Libros,Tiempo_s`[cite: 7, 13].
+
+### 8.3 Indicadores y gráficos PNG en Python
+Al terminar las corridas, el coordinador invoca automáticamente `PATH_ANALISIS_RENDIMIENTO` (`python/analisis_rendimiento_indice.py`), pasando la ruta del log y la carpeta de salida `PATH_GRAFICOS_RENDIMIENTO` (`resultados/graficos_rendimiento`)[cite: 7, 13, 14, 15]. El script genera archivos PNG sin abrir ventanas emergentes:
+- **Tiempo de procesamiento vs. Threads:** muestra el tiempo total medido para cada cantidad de threads[cite: 7, 14].
+- **Productividad (`libros / tiempo`):** cantidad de libros procesados por segundo según `N_THREADS`[cite: 7, 14].
+- **Speedup (`T1 / Tp`):** factor de aceleración relativo respecto a la ejecución con `1` thread, comparado con la referencia ideal[cite: 7, 14, 15].
+
+Al finalizar, el coordinador informa en consola el número de ejecuciones completadas, la cantidad de libros, las configuraciones probadas y las rutas del log y los gráficos[cite: 7, 15].
+
+---
+
+## 9. Estadísticas del juego multiplayer (Entrega 4, Parte B)
+
+Al seleccionar la opción **10) Estadisticas del juego multiplayer**, el sistema invoca automáticamente el script definido en `ESTADISTICAS_JUEGO_SCRIPT` (`python/estadisticas_juego.py`) sobre el log de partidas del juego[cite: 7].
+
+El script valida los registros, identifica partidas, participantes, equipos, acciones, resultados y marcas de tiempo (informando si faltan datos), calcula al menos cinco estadísticas representativas en una sola ejecución y guarda las imágenes PNG en la carpeta configurada en el `.env` sin mostrarlas por pantalla[cite: 7]. Al terminar, informa el archivo procesado, los resúmenes de partidas/jugadores/equipos/eventos y la ubicación de los gráficos generados[cite: 7].
+
+---
+
+## 10. Arquitectura general, instalación y evidencias
+
+### 10.1 Arquitectura del sistema
+El sistema integra ejecutables en C++ (menú principal, módulos de administración, cálculo, conteo, índice invertido, coordinador de rendimiento y buscador con caché/motor) con scripts en Python para observabilidad y generación de gráficos, apoyados en archivos de configuración (`.env`), persistencia en texto plano/CSV/JSONL y carpetas de gráficos PNG[cite: 7, 13].
+
+### 10.2 Instalación y ejecución
+- **Compilación:** `make` (genera los binarios en `bin/` y objetos en `out/`; `make clean` limpia ambos directorios).
+- **Dependencias Python:** Python 3 con `matplotlib` (y bibliotecas auxiliares de análisis si se emplean).
+- **Ejecución:** configurar `.env` desde la raíz del proyecto y lanzar `./bin/main -u <usuario> -p <password> -f <archivo>`.
+
+### 10.3 Evidencias y puntos pendientes antes de la entrega
+- Completar en la sección 6.3 los apartados marcados como `(PARTE 2: completar)` y `(PARTE 3: completar)` una vez cerrados esos módulos del buscador.
+- Reemplazar los ejemplos ilustrativos de JSON y logs por salidas reales de ejecución y adjuntar/referenciar las capturas o gráficos PNG generados a partir de datos reales.
+
+---
+
+## 11. Estructura del repositorio
 ```
 parasigma/
 ├── src
@@ -496,12 +557,15 @@ parasigma/
 │   │   ├── include
 │   │   └── rules.mk
 |   ├── game/
-|   |   └── ...
+│   │   └── ...
 |   ├── indice_invertido/
-|   |   └── ...
+│   │   └── ...
 |   ├── buscador/          (Entrega 4: proceso 1, PARTE 1)
+│   │   └── ...
 |   ├── cache/             (Entrega 4: proceso 2, PARTE 2, ver PARTE2.md)
+│   │   └── ...
 |   ├── motor_busqueda/    (Entrega 4: proceso 3, PARTE 3, ver PARTE3.md)
+│   │   └── ...
 │   ├── function/
 │   │   └── ...
 │   ├── matrix_multiplier/
