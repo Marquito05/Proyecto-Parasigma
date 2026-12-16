@@ -13,7 +13,7 @@ Docente: Dr. Luis Veas-Castillo · **Entrega 4**
 - [1. Proposito de la aplicación](#1-propósito-de-la-aplicación)
 - [2. Requisitos](#2-requisitos)
 - [3. Cómo Compilar y ejecutar](#3-cómo-compilar-y-ejecutar)
-- [4. Descripcion de variables de entorno](#4-descripcion-de-variables-de-entorno)
+- [4. Descripcion de variables de entorno](#4-descripción-de-variables-de-entorno)
 - [5. Formato de los archivos de datos](#5-formato-de-los-archivos-de-datos)
 - [6. Funcionamiento de subprogramas](#6-funcionamiento-de-subprogramas)
 - [7. Estructuras de datos](#7-estructuras-de-datos-modelsh)
