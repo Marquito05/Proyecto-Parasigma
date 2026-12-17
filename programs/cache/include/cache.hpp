@@ -19,7 +19,7 @@ struct EntradaCache {
 
 // Memoria caché: guarda como máximo 'capacidad' consultas distintas, cada una con su resultado
 struct MemoriaCache {
-    int capacidad = 0;                      // CACHE SIZE
+    std::size_t capacidad = 0;                      // CACHE SIZE
     std::map<std::string, EntradaCache> entradas;   // query -> resultado
     std::queue<std::string> orden;                  // FIFO
 };

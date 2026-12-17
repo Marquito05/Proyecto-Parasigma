@@ -1,6 +1,6 @@
 # SistOpe - Módulo "Administrador de Usuarios y Perfiles"
 **INFO198 - Sistemas Operativos** · Universidad Austral de Chile
-Docente: Dr. Luis Veas-Castillo · **Entrega 4**
+Docente: Dr. Luis Veas-Castillo · **Entrega 1**
 **Grupo:** Parasigma
 **Integrantes:**
 - Marco Peralta
@@ -9,19 +9,14 @@ Docente: Dr. Luis Veas-Castillo · **Entrega 4**
 - Agustin Cortes
 ---
 ## Index
-## Index
-- [1. Proposito de la aplicación](#1-propósito-de-la-aplicación)
+- [1. Propósito de la aplicación](#1-propósito-de-la-aplicación)
 - [2. Requisitos](#2-requisitos)
 - [3. Cómo Compilar y ejecutar](#3-cómo-compilar-y-ejecutar)
-- [4. Descripción de variables de entorno](#4-descripción-de-las-variables-de-entorno)
+- [4. Descripción de variables de entorno](#4-descripción-de-variables-de-entorno)
 - [5. Formato de los archivos de datos](#5-formato-de-los-archivos-de-datos)
 - [6. Funcionamiento de subprogramas](#6-funcionamiento-de-subprogramas)
-- [7. Estructuras de datos](#7-estructuras-de-datos-modelsh)
-- [8. Análisis de rendimiento del índice invertido](#8-análisis-de-rendimiento-del-índice-invertido-entrega-4-parte-a)
-- [9. Estadísticas del juego multiplayer](#9-estadísticas-del-juego-multiplayer-entrega-4-parte-b)
-- [10. Arquitectura general, instalación y evidencias](#10-arquitectura-general-instalación-y-evidencias)
-- [11. Estructura del repositorio](#11-estructura-del-repositorio)
-  
+- [7. Estructuras de datos](#7-estructuras-de-datos)
+- [8. Estructura del repositorio](#8-estructura-del-repositorio)
 ## 1. Propósito de la aplicación
 Este repositorio contiene el primer módulo del sistema **SistOpe**: el **Administrador de Usuarios y Perfiles**.
 Es una aplicación de consola escrita en C++ que permite gestionar las dos entidades base sobre las que se construirán los módulos siguientes del curso:
@@ -36,14 +31,19 @@ Sobre ambas entidades la aplicación permite **ingresar, listar y eliminar** reg
 - Se usan dos tablas auxiliares (`std::map`) para búsqueda y eliminación en tiempo constante: una por ID de usuario y otra por nombre de perfil.
 - Toda la entrada del usuario es **validada y saneada**: se rechazan opciones no numéricas, IDs duplicados o negativos, nombres con símbolos, perfiles inexistentes y campos vacíos. Las líneas corruptas de los archivos de datos se ignoran al cargar en lugar de detener el programa.
 - Los identificadores de las opciones de menú se tratan internamente como **números enteros**, y la opción **`0`** siempre corresponde a *Salir* / *Regresar*.
-- Arreglos dinamicos ajustan automaticamente su espacio reservado si se llega al limite.
+- Arreglos dinámicos ajustan automáticamente su espacio reservado si se llega al límite.
 ---
 ## 2. Requisitos
 | Requisito         | Detalle                                                                                           |
 | ----------------- | ------------------------------------------------------------------------------------------------- |
 | Compilador        | `g++` 13 o superior (el Makefile usa `-std=c++23`; con g++ 11/12 cambiar a `-std=c++2b`) y `make` |
 | Sistema operativo | Linux                                                                                             |
-| Python            | Python 3 con `matplotlib`, para el análisis de la caché del buscador (Entrega 4)                    |
+| Python            | Python 3 con `matplotlib` (ver `requirements.txt`), para análisis de caché, rendimiento y estadísticas (Entrega 4) |
+
+Instalar dependencias de Python:
+```bash
+pip install -r requirements.txt
+```
 
 Verificar la versión disponible:
 ```bash
@@ -89,7 +89,7 @@ La interfaz muestra un título, el **usuario** y su **perfil**, y luego las opci
 
 3) Juego                            (llama a ./bin/game)
 
-4) Es palindromo?                   (llama a ./bin/palindromo)
+4) ¿Es palíndromo?                   (llama a ./bin/palindromo)
 
 5) Calcular f(x) = x*x + 2x + 8     (llama a ./bin/funcion_fx)
 
@@ -97,11 +97,11 @@ La interfaz muestra un título, el **usuario** y su **perfil**, y luego las opci
 
 7) Conteo sobre archivo             (llama a ./bin/conteo, que pide la ruta)
 
-8) Crear indice invertido           (según permisos del perfil; llama a ./bin/indice_invertido, ver sección 8)
+8) Crear índice invertido           (según permisos del perfil; llama a ./bin/indice_invertido, ver sección 8)
 
 9) Buscador SistOpe                 (según permisos del perfil; llama a ./bin/buscador, ver sección 6, apartado 3)
 
-10) Estadísticas del juego multiplayer (según permisos del perfil; ejecuta python/estadisticas_juego.py desde el menú)
+10) Estadísticas del juego multiplayer (según permisos del perfil; ejecuta python/estadisticas_juego.py)
 
 11) Análisis de rendimiento del índice invertido (según permisos del perfil; llama a ./bin/coordinador_rendimiento)
 
@@ -135,7 +135,7 @@ La configuración se define en el archivo **`.env`**, ubicado en la raíz del pr
 | `MULTI_PROGRAM`      | Ruta de ejecutable | Programa que abre la opción 2 del menú principal (multiplicador de matrices). El menú lo ejecuta con `system()`. Si falta, el menú muestra un error.                                                                           | Sin valor por defecto; en el `.env` del repositorio: `./bin/matrix_multiplier` |
 | `PALINDROMO_PROGRAM` | Ruta de ejecutable | Programa que abre la opción 4 del menú principal (¿es palíndromo?). El menú lo ejecuta con `system()`. Si falta, el menú muestra un error.                                                                                     | Sin valor por defecto; en el `.env` del repositorio: `./bin/palindromo` |
 | `FX_PROGRAM`         | Ruta de ejecutable | Programa que abre la opción 5 del menú principal (cálculo de f(x)). El menú lo ejecuta con `system()`. Si falta, el menú muestra un error.                                                                                     | Sin valor por defecto; en el `.env` del repositorio: `./bin/funcion_fx` |
-| `GAME_PROGRAM` | Ruta de ejecutable |  Programa que abre la opcion 3 del menú principal (Juego). El menú lo ejecuta con `system()`. Si falta, el menú muestra un error. | Sin valor por defecto; en el `.env` del repositorio: `./bin/game` |
+| `GAME_PROGRAM` | Ruta de ejecutable |  Programa que abre la opción 3 del menú principal (Juego). El menú lo ejecuta con `system()`. Si falta, el menú muestra un error. | Sin valor por defecto; en el `.env` del repositorio: `./bin/game` |
 | `CONTEO_PROGRAM`     | Ruta de ejecutable | Programa que abren las opciones 6 y 7 del menú principal (conteo sobre texto y sobre archivo). El menú lo ejecuta con `system()`. Si falta, el menú muestra un error.                                                          | Sin valor por defecto; en el `.env` del repositorio: `./bin/conteo`     |
 | `INDICE_PROGRAM`     | Ruta de ejecutable | Programa que abre la opción 8 del menú principal (crear índice invertido). El menú lo ejecuta con `system()`. Si falta, el menú muestra un error. | Sin valor por defecto; en el `.env` del repositorio: `./bin/indice_invertido` |
 | `LIBROS_DIR`         | Ruta de carpeta    | Carpeta con los libros (`.txt`) con los que se construye el índice invertido. Se recorre también por subcarpetas. Debe existir y poder leerse. | Sin valor por defecto; en el `.env` del repositorio: `data/LIBROS` |
@@ -147,14 +147,14 @@ La configuración se define en el archivo **`.env`**, ubicado en la raíz del pr
 | `PATH_MOTOR_BUSQUEDA`| Ruta de ejecutable | Programa MOTOR DE BÚSQUEDA (proceso 3). Lo crea la CACHE con `fork()` + `execv()`. | Sin valor por defecto; en el `.env` del repositorio: `./bin/motor_busqueda` |
 | `CACHE_SIZE`         | Número entero      | Cantidad máxima de consultas distintas (con su respuesta) guardadas al mismo tiempo en la caché. Debe ser un entero positivo. | Sin valor por defecto; en el `.env` del repositorio: `3` |
 | `TOPK`               | Número entero      | Cantidad máxima de libros en cada respuesta del motor. Debe ser un entero positivo. | Sin valor por defecto; en el `.env` del repositorio: `3` |
-| `PATH_LOG_BUSCADOR`  | Ruta de archivo    | Log de consultas del buscador, en formato JSONL. Se agregan registros al final; su carpeta debe existir. | Sin valor por defecto; en el `.env` del repositorio: `data/log_buscador.jsonl` |
-| `PATH_ANALISIS_BUSCADOR` | Ruta de archivo | Programa Python que genera el gráfico de rendimiento de la caché a partir del log. El menú lo ejecuta al cerrar el buscador. | Sin valor por defecto; en el `.env` del repositorio: `python/analisis_buscador.py` |
+| `PATH_LOG_BUSCADOR`  | Ruta de archivo    | Log de consultas del buscador, en formato JSONL. Se agregan registros al final; su carpeta debe existir. | Sin valor por defecto; en el `.env` del repositorio: `resultados/analisis_buscador/log_buscador.jsonl` |
+| `PATH_PYTHON_BUSCADOR` | Ruta de archivo | Programa Python que genera el gráfico de rendimiento de la caché a partir del log. El menú lo ejecuta al cerrar el buscador. | Sin valor por defecto; en el `.env` del repositorio: `python/analisis_buscador.py` |
 | `PATH_GRAFICOS_BUSCADOR` | Ruta de carpeta | Carpeta donde se guarda el gráfico (PNG) del análisis de la caché. | Sin valor por defecto; en el `.env` del repositorio: `resultados/graficos_buscador` |
-| `ESTADISTICAS_JUEGO_SCRIPT` | Ruta de archivo | Script Python que procesa el log del juego multiplayer y genera los gráficos estadísticos desde la opción 10 del menú | Sin valor por defecto; en .env del repositorio: python/estadisticas_juego.py |
-| `COORDINADOR_RENDIMIENTO_PROGRAM` | Ruta de ejecutable | Programa coordinador en C++ que ejecuta el índice invertido variando N_THREADS, mide tiempos y llama al análisis en Python desde la opción 11 del menú | Sin valor por defecto; en el .env del repositorio: ./bin/coordinador_rendimiento |
-| `PATH_LOG_RENDIMIENTO` | Ruta de archivo | Archivo CSV donde el coordinador registra cada ejecución del índice invertido (ID, inicio, término, threads, libros y tiempo) | Sin valor por defecto; en el .env del repositorio: data/log_rendimiento_indice.csv |
-| `PATH_ANALISIS_RENDIMIENTO` | Ruta de archivo | Script Python invocado automáticamente por el coordinador para calcular métricas y generar los gráficos de rendimiento del índice | Sin valor por defecto; en el .env del repositorio: python/analisis_rendimiento_indice.py |
-| `PATH_GRAFICOS_RENDIMIENTO` | Ruta de carpeta | Carpeta donde se guardan las imágenes PNG generadas por el análisis de rendimiento del índice invertido | Sin valor por defecto; en .env del repositorio: resultados/graficos_rendimiento |
+| `ESTADISTICAS_JUEGO_SCRIPT` | Ruta de archivo | Script Python que genera los 5 gráficos de estadísticas del juego multiplayer. | Sin valor por defecto; en el `.env` del repositorio: `python/estadisticas_juego.py` |
+| `ANALISIS_INDICE_PROGRAM` | Ruta de ejecutable | Programa C++ coordinador que ejecuta el índice invertido con `CANT_THREADS = {1, 2, 4, 8, 16}`. | Sin valor por defecto; en el `.env` del repositorio: `./bin/index_analysis` |
+| `PATH_LOG_INDICE` | Ruta de archivo | Log CSV de ejecuciones del coordinador de rendimiento. | Sin valor por defecto; en el `.env` del repositorio: `resultados/analisis_indice` |
+| `PATH_PYTHON_RENDIMIENTO` | Ruta de archivo | Script Python que genera los gráficos de rendimiento del índice invertido. | Sin valor por defecto; en el `.env` del repositorio: `python/analisis_indice.py` |
+| `PATH_GRAFICOS_INDICE` | Ruta de carpeta | Carpeta donde se guardan los gráficos PNG de rendimiento del índice. | Sin valor por defecto; en el `.env` del repositorio: `resultados/analisis_indice` |
 
 El buscador también usa `INDICE_FILE` y `MAPA_LIBROS_FILE` de la Entrega 3: cumplen la función de las variables `PATH_INDICE_INVERTIDO` y `PATH_MAPA_LIBROS` sugeridas en la Entrega 4, por eso se conservaron. Las variables se leen del archivo `.env` (no de `export`): para probar otro `CACHE_SIZE` o `TOPK`, se cambia el valor en el `.env`.
 
@@ -179,14 +179,15 @@ PATH_CACHE=./bin/cache
 PATH_MOTOR_BUSQUEDA=./bin/motor_busqueda
 CACHE_SIZE=3
 TOPK=3
-PATH_LOG_BUSCADOR=data/log_buscador.jsonl
-PATH_ANALISIS_BUSCADOR=python/analisis_buscador.py
-PATH_GRAFICOS_BUSCADOR=resultados/graficos_buscador
-ESTADISTICAS_JUEGO_SCRIPT=python/estadisticas_juego.py
-COORDINADOR_RENDIMIENTO_PROGRAM=./bin/coordinador_rendimiento
-PATH_LOG_RENDIMIENTO=data/log_rendimiento_indice.csv
-PATH_ANALISIS_RENDIMIENTO=python/analisis_rendimiento_indice.py
-PATH_GRAFICOS_RENDIMIENTO=resultados/graficos_rendimiento
+PATH_PYTHON_ESTADISTICAS_JUEGO=python/estadisticas_juego.py
+PATH_PYTHON_BUSCADOR=python/analisis_buscador.py
+PATH_GRAFICOS_BUSCADOR=resultados/analisis_buscador
+PATH_LOG_BUSCADOR=resultados/analisis_buscador/log_buscador.jsonl
+ANALISIS_INDICE_PROGRAM=./bin/index_analysis
+PATH_PYTHON_INDICE=python/analisis_indice.py
+PATH_GRAFICOS_INDICE=resultados/analisis_indice
+PATH_LOG_INDICE=resultados/analisis_indice
+
 ```
 
 **Ejemplo con rutas absolutas:**
@@ -202,7 +203,7 @@ CONTEO_PROGRAM=./home/usuario/sistope/bin/user_admin/conteo
 
   
 Consideraciones:
-- Si la ruta indicada incluye directorios que no existen, la aplicación no funcionara y dara los errores correspondientes.
+- Si la ruta indicada incluye directorios que no existen, la aplicación no funcionará y dará los errores correspondientes.
 - Las líneas del `.env` se leen buscando **el primer** `=`, por lo que los valores pueden contener `:` y `\` sin problema.
 - El programa no fue probado en Windows, ya que no compila en Windows por sintaxis de Filesystem y conversiones de `filesystem::path` a `string` que solo funcionan en Linux.
 - **`.env` no debería versionarse** si contiene rutas absolutas de una máquina en particular. Se recomienda mantener en el repositorio un archivo de ejemplo (`.env.example`) y agregar `.env` al `.gitignore`. De lo contrario, mantener rutas relativas.
@@ -255,28 +256,28 @@ Los números representan las opciones de menú que ese perfil podrá manipular e
 ### 1. Juego (Sockets)
 
 ### 1.1 Arquitectura (Juego)
-El juego utiliza una arquitectura de red-cliente servidor concurrente basada en TCP, empaquetada en dos modulos; Cliente y servidor, en donde el modulo servidor se encuentra en segundo plano a traves de hilos para el host.
+El juego utiliza una arquitectura de red cliente-servidor concurrente basada en TCP, empaquetada en dos módulos: cliente y servidor, en donde el módulo servidor se ejecuta en segundo plano a través de hilos para el host.
 
-Cada instancia de cliente se encuentra conectada mediante un sock et TCP al servidor. Los clientes envian comandos y entradas de texto, como el nombre de usuario y pulsaciones de tecla `ENTER` para lanzar el dado. Este flujo de mensajes se procesa dinámicamente mediante un búfer de lineas delimitadas por `\n`
+Cada instancia de cliente se encuentra conectada mediante un socket TCP al servidor. Los clientes envían comandos y entradas de texto, como el nombre de usuario y pulsaciones de tecla `ENTER` para lanzar el dado. Este flujo de mensajes se procesa dinámicamente mediante un búfer de líneas delimitadas por `\n`.
 
 Los sockets manejan la comunicación bidireccional asíncrona mediante llamadas de bajo nivel POSIX, como `socket`, `bind`, `listen`, `accept`, `connect`, `send` y `recv`. Las conexiones de lobby utilizan descriptores no bloqueantes como `O_NONBLOCK`.
 
-El servidor gestiona el registro de jugadores, valida nombres de usuario para rechazar multiples instancias de un mismo usuario, agrupa participantes en equipos de forma equitativa, ejecuta el bucle principal de rondas y turnos, controla condiciones de victoria y registra cada evento critico en un log (`game_log.txt`), el cual se encuentra en la carpeta raíz.
+El servidor gestiona el registro de jugadores, valida nombres de usuario para rechazar múltiples instancias de un mismo usuario, agrupa participantes en equipos de forma equitativa, ejecuta el bucle principal de rondas y turnos, controla condiciones de victoria y registra cada evento crítico en un log (`game_log.txt`), el cual se encuentra en la carpeta raíz.
 
-El servidor mantiene todos los estados del juego (como puntajes, jugadores y equipos) en estructuras locales. El servidor aisla los turnos privados, enviando las señales `YOUR_TURN` / `WAIT_TURN` unicamente a los miembros correspondientes. Ademas, difunde resúmenes de puntajes globales a todos los participantes.
+El servidor mantiene todos los estados del juego (como puntajes, jugadores y equipos) en estructuras locales. El servidor aísla los turnos privados, enviando las señales `YOUR_TURN` / `WAIT_TURN` únicamente a los miembros correspondientes. Además, difunde resúmenes de puntajes globales a todos los participantes.
 
 Los logs tienen la siguiente estructura: `timestamp;jugador;equipo;accion;información`
 
 ### 1.2 Reglas del juego
-El numero de jugadores se define al iniciar el servidor, configurable por el host. Este numero de jugadores es el minimo y el maximo para poder empezar la partida, y esta empieza apenas se cumpla este numero de jugadores. Si los jugadores se van durante la partida, este numero no afecta el desarrollo de este mismo y la partida seguira como si nada.
+El número de jugadores se define al iniciar el servidor, configurable por el host. Este número de jugadores es el mínimo y el máximo para poder empezar la partida, y esta empieza apenas se cumpla este número de jugadores. Si los jugadores se van durante la partida, este número no afecta el desarrollo del mismo y la partida seguirá como si nada.
 
 Los jugadores conectados son distribuidos automáticamente en equipos según la cantidad de integrantes por equipo configurada anteriormente.
 
-La partida recorre los turnos de forma secuencial por equipos. Dentro de cada turno por equipo, todos los integrantes tendran su turno, y al final de este, el puntaje se añadira al total del equipo. El servidor notifica a cada miembro del equipo el turno actual.
+La partida recorre los turnos de forma secuencial por equipos. Dentro de cada turno por equipo, todos los integrantes tendrán su turno, y al final de este, el puntaje se añadirá al total del equipo. El servidor notifica a cada miembro del equipo el turno actual.
 
-La unica acción permitida durante el desarrollo de la partida es presionar la tecla `Enter` para lanzar el dado. El servidor calcula automaticamente el valor aleatorio basado en el numero de caras configurado. Las acciones de lanzar dado y avanzar se registran en el log.
+La única acción permitida durante el desarrollo de la partida es presionar la tecla `Enter` para lanzar el dado. El servidor calcula automáticamente el valor aleatorio basado en el número de caras configurado. Las acciones de lanzar dado y avanzar se registran en el log.
 
-Un equipo resulta ganador de la ronda actual al alcanzar el tamaño configurable del `tablero_meta`. El juego finaliza de forma definitiva cuando se completa el numero total de rondas establecidas, anunciando al equipo campeón y cerrando todas las conexiones de red.
+Un equipo resulta ganador de la ronda actual al alcanzar el tamaño configurable del `tablero_meta`. El juego finaliza de forma definitiva cuando se completa el número total de rondas establecidas, anunciando al equipo campeón y cerrando todas las conexiones de red.
 
 
 ### 2. Índice invertido paralelo
@@ -327,8 +328,8 @@ Definición de palabra: Secuencias de caracteres alfanuméricos en minúsculas c
 | Parte | Responsable | Contenido |
 |---|---|---|
 | PARTE 1 | Marco Peralta | Opción 9 del menú, validaciones, programa BUSCADOR, comunicación entre procesos (pipes), log de consultas y término controlado (puntos 1.1 a 1.4, 1.16 y 1.18) |
-| PARTE 2 | _(completar)_ | Programa CACHE: HIT/MISS, `CACHE_SIZE`, política de reemplazo y análisis de rendimiento en Python (puntos 1.5 a 1.7, 1.14 y 1.17). Guía: `programs/cache/PARTE2.md` |
-| PARTE 3 | _(completar)_ | Programa MOTOR DE BÚSQUEDA: carga del índice, score, TOPK, nombres reales y JSON de respuesta (puntos 1.8 a 1.11, 1.13 y 1.15). Guía: `programs/motor_busqueda/PARTE3.md` |
+| PARTE 2 | Integración | Programa CACHE: HIT/MISS, `CACHE_SIZE`, política FIFO y análisis de rendimiento en Python (puntos 1.5 a 1.7, 1.14 y 1.17). Guía: `programs/cache/PARTE2.md` |
+| PARTE 3 | Integración | Programa MOTOR DE BÚSQUEDA: carga del índice, score, TOPK, nombres reales y JSON de respuesta (puntos 1.8 a 1.11, 1.13 y 1.15). Guía: `programs/motor_busqueda/PARTE3.md` |
 
 ### 3.1 Qué hace y cómo se ejecuta
 La opción **9) Buscador SistOpe** permite buscar libros por palabras usando el índice invertido de la Entrega 3. Antes de ejecutar el buscador, el menú valida:
@@ -410,10 +411,28 @@ Antes de enviarla, la consulta se **normaliza con las mismas reglas del índice 
 El tiempo total (`tiempo_total_ms`) se mide en el BUSCADOR con un reloj monotónico (`std::chrono::steady_clock`), desde que envía la consulta hasta que recibe la respuesta completa.
 
 ### 3.4 Memoria caché y política de reemplazo
-**(PARTE 2: completar)** Explicar el funcionamiento de CACHE HIT y CACHE MISS, la validación de `CACHE_SIZE`, qué se guarda de cada consulta, cómo se mide `tiempo_cache_ms` y la política de reemplazo elegida (FIFO, LRU o LFU), con un ejemplo como el de la tabla del punto 1.7 del enunciado.
+La caché (`bin/cache`, implementada en `programs/cache/src/cache.cpp`) valida al iniciar que `CACHE_SIZE` sea un entero positivo. Para cada consulta normalizada (`query`):
+- **CACHE HIT:** si la consulta existe en `cache.entradas`, se devuelve inmediatamente el arreglo `respuesta` y `topk` almacenados, con `"origen_respuesta": "CACHE"` y `"tiempo_motor_ms": 0`. El tiempo `tiempo_cache_ms` se mide nuevamente en cada consulta con `std::chrono::steady_clock`.
+- **CACHE MISS:** si no está en caché, se mide la búsqueda local, se reenvía la consulta al MOTOR DE BÚSQUEDA por el pipe, se extrae `tiempo_motor_ms`, `topk` y `respuesta`, y se inserta la entrada en caché (sin incluir en `tiempo_cache_ms` la espera del motor).
+
+**Política de reemplazo: FIFO (First-In, First-Out).** Se mantiene una cola `std::queue<std::string> orden` junto con `std::map<std::string, EntradaCache> entradas`. Cuando la caché alcanza `CACHE_SIZE` entradas, se elimina la consulta más antigua (`orden.front()`) antes de insertar la nueva. Un HIT no altera el orden de la cola.
+
+Ejemplo con `CACHE_SIZE=3`:
+| Consulta | Resultado | Caché (FIFO, capacidad 3) |
+|---|---|---|
+| `computador` | MISS | `computador` |
+| `sistema operativo` | MISS | `computador`, `sistema operativo` |
+| `memoria` | MISS | `computador`, `sistema operativo`, `memoria` |
+| `computador` | HIT | `computador`, `sistema operativo`, `memoria` |
+| `procesos` | MISS | `sistema operativo`, `memoria`, `procesos` |
+| `computador` | MISS | `memoria`, `procesos`, `computador` |
 
 ### 3.5 Motor de búsqueda: score, TOPK y nombres
-**(PARTE 3: completar)** Explicar cómo se carga el índice en memoria, cómo se calcula el score (suma de apariciones de las palabras de la consulta en cada libro), cómo se ordena y se desempata, cómo se aplica `TOPK` y cómo se obtiene el nombre real de cada libro desde el mapa.
+El motor (`bin/motor_busqueda`, implementado en `programs/motor_busqueda/src/motor.cpp`) valida al iniciar que `TOPK` sea un entero positivo y carga una sola vez en memoria:
+- El índice invertido (`INDICE_FILE`) en `std::unordered_map<std::string, std::vector<std::pair<int, int>>>`.
+- El mapa de libros (`MAPA_LIBROS_FILE`) en `std::map<int, std::string>`. Para obtener el nombre real desde el nombre de archivo (`libro_a.txt`), se elimina la extensión `.txt` y se reemplazan los guiones bajos `_` por espacios (`libro a`).
+
+Al recibir una consulta, se separa por espacios y se acumula el **score** sumando las apariciones de cada palabra por ID de libro (`scores[id] += cantidad`). Luego se ordena de mayor a menor score (desempatando por ID ascendente para determinismo) y se toman como máximo los primeros `TOPK` resultados. Si no hay coincidencias, retorna `"respuesta": []` sin interrumpir el proceso.
 
 ### 3.6 Mensaje JSON de respuesta
 Los tiempos están en milisegundos y admiten decimales.
@@ -430,20 +449,20 @@ Los tiempos están en milisegundos y admiten decimales.
 | `respuesta[].libro` | texto | MOTOR | Nombre real del libro |
 | `respuesta[].score` | número | MOTOR | Puntaje |
 
-**(PARTE 3: completar)** Reemplazar este ejemplo por una respuesta real del sistema:
+Ejemplo de respuesta real del sistema (`query: "sistema"`, `TOPK=3`):
 
 ```json
 {
-  "query": "anillo rojo",
+  "query": "sistema",
   "origen_respuesta": "MOTOR_BUSQUEDA",
-  "tiempo_cache_ms": 0.35,
-  "tiempo_motor_ms": 24.5,
-  "tiempo_total_ms": 25.1,
+  "tiempo_cache_ms": 0.0059,
+  "tiempo_motor_ms": 0.0177,
+  "tiempo_total_ms": 0.3287,
   "topk": 3,
   "respuesta": [
-    { "libro": "El señor de los anillos", "score": 20 },
-    { "libro": "El hobbit", "score": 12 },
-    { "libro": "El libro rojo", "score": 9 }
+    { "libro": "libro a", "score": 8 },
+    { "libro": "libro b", "score": 8 },
+    { "libro": "libro c", "score": 8 }
   ]
 }
 ```
@@ -451,12 +470,12 @@ Los tiempos están en milisegundos y admiten decimales.
 ### 3.7 Log de consultas
 Cada consulta respondida se agrega al archivo `PATH_LOG_BUSCADOR` en formato **JSONL** (un objeto JSON por línea). El archivo se abre en modo "agregar al final", así se conservan las consultas de ejecuciones anteriores, y cada registro se escribe de inmediato (`flush`) para que no se pierda si el programa se interrumpe.
 
+Extracto real de `data/log_buscador.jsonl`:
 ```json
-{"fecha_hora":"2026-12-14 16:30:05.123","pid":15234,"query":"anillo rojo","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.35,"tiempo_motor_ms":24.5,"tiempo_total_ms":25.1,"cantidad_resultados":3}
-{"fecha_hora":"2026-12-14 16:30:09.871","pid":15234,"query":"anillo rojo","origen_respuesta":"CACHE","tiempo_cache_ms":0.28,"tiempo_motor_ms":0,"tiempo_total_ms":0.45,"cantidad_resultados":3}
+{"fecha_hora":"2026-12-16 22:07:28.985","pid":437,"query":"sistema","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0059,"tiempo_motor_ms":0.0177,"tiempo_total_ms":0.3287,"cantidad_resultados":3}
+{"fecha_hora":"2026-12-16 22:07:28.985","pid":437,"query":"computador","origen_respuesta":"CACHE","tiempo_cache_ms":0.0024,"tiempo_motor_ms":0,"tiempo_total_ms":0.1234,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-16 22:07:28.986","pid":437,"query":"xyz123","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0035,"tiempo_motor_ms":0.0114,"tiempo_total_ms":0.2864,"cantidad_resultados":0}
 ```
-
-Campos: fecha y hora local con milisegundos, PID del BUSCADOR, consulta, origen de la respuesta, tiempos de caché, motor y total (ms) y cantidad de resultados. *(Ejemplo con los valores del enunciado: para las evidencias finales, punto 4.9, reemplazarlo por líneas reales del log.)*
 
 ### 3.8 Análisis de rendimiento de la caché
 Al cerrar el buscador, el menú ejecuta automáticamente:
@@ -465,7 +484,7 @@ Al cerrar el buscador, el menú ejecuta automáticamente:
 python3 python/analisis_buscador.py data/log_buscador.jsonl resultados/graficos_buscador
 ```
 
-**(PARTE 2: completar)** Explicar el gráfico generado a partir del log (qué compara, cómo se generaron las consultas nuevas y repetidas), incluir la imagen y su interpretación.
+El script `python/analisis_buscador.py` lee el log JSONL, agrupa por consulta los tiempos totales (`tiempo_total_ms`) cuando fueron atendidas por `MOTOR_BUSQUEDA` (MISS) versus `CACHE` (HIT) y genera un gráfico de barras comparativas guardado sin mostrar en pantalla en `resultados/graficos_buscador/rendimiento_buscador.png`. En las ejecuciones reales se observa que los HIT en caché responden en ~`0.12 ms` frente a ~`0.33 ms` cuando se consulta al motor.
 
 ### 3.9 Finalización controlada
 El buscador termina al escribir `salir`, al presionar Ctrl+D (fin de la entrada) o Ctrl+C:
@@ -479,6 +498,37 @@ El buscador termina al escribir `salir`, al presionar Ctrl+D (fin de la entrada)
 **Ctrl+C:** la terminal envía `SIGINT` a los tres procesos. El BUSCADOR lo maneja con `sigaction()`: solo marca una bandera y termina en el orden anterior. La CACHE y el MOTOR ignoran `SIGINT` (se configura en el hijo antes de `execv()`), para que sea el BUSCADOR quien coordine el cierre.
 
 **Errores durante la ejecución:** si la CACHE o el MOTOR terminan de forma inesperada, el proceso que se comunicaba con él lo detecta (EOF o pipe roto; `SIGPIPE` se ignora para poder informarlo), muestra el error y cierra lo que queda en orden.
+
+### 4. Análisis de rendimiento del índice invertido (Entrega 4, problema 2A)
+La opción **11** del menú ejecuta `./bin/coordinador_rendimiento` (`programs/coordinador_rendimiento/src/main.cpp`), que automatiza la evaluación de escalabilidad del índice invertido:
+- Configura `CANT_THREADS[] = {1, 2, 4, 8, 16}` actualizando `N_THREADS` en `.env` para cada ejecución (y restaurando el valor original al finalizar).
+- Ejecuta `./bin/indice_invertido` de forma síncrona sobre el mismo conjunto de libros (`LIBROS_DIR`), midiendo el tiempo con `std::chrono::steady_clock`.
+- Registra los resultados en `PATH_LOG_RENDIMIENTO` (`data/log_rendimiento_indice.csv`):
+
+```csv
+ID,Inicio,Termino,Threads,Libros,Tiempo_s
+1,2026-12-16 22:07:43,2026-12-16 22:07:43,1,5,0.491488
+2,2026-12-16 22:07:43,2026-12-16 22:07:43,2,5,0.227902
+3,2026-12-16 22:07:43,2026-12-16 22:07:44,4,5,0.183743
+4,2026-12-16 22:07:44,2026-12-16 22:07:44,8,5,0.138461
+5,2026-12-16 22:07:44,2026-12-16 22:07:44,16,5,0.161565
+```
+
+- Al finalizar las 5 ejecuciones, invoca automáticamente `python3 python/analisis_rendimiento_indice.py` y guarda tres gráficos PNG en `resultados/graficos_rendimiento/`:
+  - `tiempo_vs_threads.png` (Tiempo total en segundos vs. cantidad de threads).
+  - `productividad_vs_threads.png` (Productividad en `libros / tiempo`).
+  - `speedup_vs_threads.png` (Factor de aceleración `T1 / Tp` comparado con la curva ideal).
+
+### 5. Estadísticas del juego multiplayer (Entrega 4, problema 2B)
+La opción **10** del menú ejecuta `python3 python/estadisticas_juego.py`, que valida `game_log.txt` (identificando `id_partida`, `fecha_hora`, `jugador`, `equipo`, `accion`, `valor`) y genera en `resultados/estadisticas_juego/` cinco gráficos en una sola ejecución:
+
+| # | Nombre | Objetivo | Datos utilizados | Cálculo | Gráfico |
+|---|---|---|---|---|---|
+| 1 | Jugadores por equipo y partida | Medir participación por equipo en cada partida | `id_partida`, `jugador`, `equipo` | Conteo de jugadores únicos por equipo y partida | Barras agrupadas (`01_jugadores_por_equipo.png`) |
+| 2 | Partidas ganadas por equipo | Comparar efectividad de cada equipo | `id_partida`, `equipo`, `accion=GANA` | Conteo de victorias y porcentaje sobre total | Torta (`02_partidas_ganadas.png`) |
+| 3 | Duración de partidas | Evaluar duración de sesiones y promedio | `id_partida`, `fecha_hora` | Diferencia entre fin e inicio de cada partida | Líneas (`03_duracion_partidas.png`) |
+| 4 | Resultados de acciones | Analizar distribución de lanzamientos | `accion=LANZA_DADO`, `valor` | Frecuencia por cada cara del dado | Barras (`04_resultados_dado.png`) |
+| 5 | Tiempo de respuesta de jugadores | Medir latencia de respuesta por jugador | `id_partida`, `jugador`, `INICIO_TURNO_JUGADOR`, `LANZA_DADO` | Diferencia entre acción y comienzo de turno | Cajas / violín (`05_tiempo_respuesta.png`) |
 
 ---
 ## 7. Estructuras de datos (`models.h`)
@@ -504,54 +554,7 @@ Ambos conjuntos se mantienen en memoria como **arreglos dinámicos de structs** 
 - `std::map<int,int> id_table` - mapea *ID de usuario* → *posición en el arreglo*.
 - `std::map<std::string,int> name_table` - mapea *nombre de perfil* → *posición en el arreglo*.
 ---
-## 8. Análisis de rendimiento del índice invertido (Entrega 4, Parte A)
-
-### 8.1 Ejecución automática y configuración
-Al seleccionar la opción **11) Analisis de rendimiento del indice invertido**, el menú invoca el coordinador externo definido en `COORDINADOR_RENDIMIENTO_PROGRAM` (`./bin/coordinador_rendimiento`)[cite: 7, 13].
-
-El coordinador recorre el arreglo `CANT_THREADS[] = {1, 2, 4, 8, 16}`, actualiza temporalmente `N_THREADS` en `.env` (restaurando el valor original al finalizar), ejecuta `./bin/indice_invertido` sobre el mismo conjunto de libros (`LIBROS_DIR`) y espera a que cada proceso termine antes de iniciar el siguiente[cite: 7, 13].
-
-### 8.2 Medición de tiempos y log CSV
-Cada ejecución se mide con un reloj monotónico (`std::chrono::steady_clock`) desde antes de lanzar el proceso hasta su término, registrando el tiempo total en segundos (`T = término - inicio`)[cite: 7, 13].
-
-Los resultados se guardan en el archivo definido por `PATH_LOG_RENDIMIENTO` (`data/log_rendimiento_indice.csv`) con las columnas:
-`ID,Inicio,Termino,Threads,Libros,Tiempo_s`[cite: 7, 13].
-
-### 8.3 Indicadores y gráficos PNG en Python
-Al terminar las corridas, el coordinador invoca automáticamente `PATH_ANALISIS_RENDIMIENTO` (`python/analisis_rendimiento_indice.py`), pasando la ruta del log y la carpeta de salida `PATH_GRAFICOS_RENDIMIENTO` (`resultados/graficos_rendimiento`)[cite: 7, 13, 14, 15]. El script genera archivos PNG sin abrir ventanas emergentes:
-- **Tiempo de procesamiento vs. Threads:** muestra el tiempo total medido para cada cantidad de threads[cite: 7, 14].
-- **Productividad (`libros / tiempo`):** cantidad de libros procesados por segundo según `N_THREADS`[cite: 7, 14].
-- **Speedup (`T1 / Tp`):** factor de aceleración relativo respecto a la ejecución con `1` thread, comparado con la referencia ideal[cite: 7, 14, 15].
-
-Al finalizar, el coordinador informa en consola el número de ejecuciones completadas, la cantidad de libros, las configuraciones probadas y las rutas del log y los gráficos[cite: 7, 15].
-
----
-
-## 9. Estadísticas del juego multiplayer (Entrega 4, Parte B)
-
-Al seleccionar la opción **10) Estadisticas del juego multiplayer**, el sistema invoca automáticamente el script definido en `ESTADISTICAS_JUEGO_SCRIPT` (`python/estadisticas_juego.py`) sobre el log de partidas del juego[cite: 7].
-
-El script valida los registros, identifica partidas, participantes, equipos, acciones, resultados y marcas de tiempo (informando si faltan datos), calcula al menos cinco estadísticas representativas en una sola ejecución y guarda las imágenes PNG en la carpeta configurada en el `.env` sin mostrarlas por pantalla[cite: 7]. Al terminar, informa el archivo procesado, los resúmenes de partidas/jugadores/equipos/eventos y la ubicación de los gráficos generados[cite: 7].
-
----
-
-## 10. Arquitectura general, instalación y evidencias
-
-### 10.1 Arquitectura del sistema
-El sistema integra ejecutables en C++ (menú principal, módulos de administración, cálculo, conteo, índice invertido, coordinador de rendimiento y buscador con caché/motor) con scripts en Python para observabilidad y generación de gráficos, apoyados en archivos de configuración (`.env`), persistencia en texto plano/CSV/JSONL y carpetas de gráficos PNG[cite: 7, 13].
-
-### 10.2 Instalación y ejecución
-- **Compilación:** `make` (genera los binarios en `bin/` y objetos en `out/`; `make clean` limpia ambos directorios).
-- **Dependencias Python:** Python 3 con `matplotlib` (y bibliotecas auxiliares de análisis si se emplean).
-- **Ejecución:** configurar `.env` desde la raíz del proyecto y lanzar `./bin/main -u <usuario> -p <password> -f <archivo>`.
-
-### 10.3 Evidencias y puntos pendientes antes de la entrega
-- Completar en la sección 6.3 los apartados marcados como `(PARTE 2: completar)` y `(PARTE 3: completar)` una vez cerrados esos módulos del buscador.
-- Reemplazar los ejemplos ilustrativos de JSON y logs por salidas reales de ejecución y adjuntar/referenciar las capturas o gráficos PNG generados a partir de datos reales.
-
----
-
-## 11. Estructura del repositorio
+## 8. Estructura del repositorio
 ```
 parasigma/
 ├── src
@@ -562,15 +565,12 @@ parasigma/
 │   │   ├── include
 │   │   └── rules.mk
 |   ├── game/
-│   │   └── ...
+|   |   └── ...
 |   ├── indice_invertido/
-│   │   └── ...
-|   ├── buscador/          (Entrega 4: proceso 1, PARTE 1)
-│   │   └── ...
-|   ├── cache/             (Entrega 4: proceso 2, PARTE 2, ver PARTE2.md)
-│   │   └── ...
-|   ├── motor_busqueda/    (Entrega 4: proceso 3, PARTE 3, ver PARTE3.md)
-│   │   └── ...
+|   |   └── ...
+|   ├── buscador/         
+|   ├── cache/             
+|   ├── motor_busqueda/    
 │   ├── function/
 │   │   └── ...
 │   ├── matrix_multiplier/
@@ -585,7 +585,11 @@ parasigma/
 │   ├── matrix_multiplier
 │   ├── palindromo
 │   └── user_manager
-├── python/                (programas Python de análisis)
+├── python/                
+├── resultados/
+│   ├── analisis_buscador/
+│   ├── analisis_indice/
+│   ├── estadisticas_juego/
 ├── data/
 │   ├── ejemplo_buscador/  (índice y mapa del ejemplo del enunciado, para pruebas)
 │   ├── PERFILES.txt

@@ -17,7 +17,7 @@ static void guardarEnCache(MemoriaCache &cache, const std::string &query, long l
     if (cache.capacidad <= 0) return;                              
     if (cache.entradas.find(query) != cache.entradas.end()) return;
 
-    const std::size_t capacidad = static_cast<std::size_t>(cache.capacidad);
+    const std::size_t capacidad = cache.capacidad;
     while (cache.entradas.size() >= capacidad && !cache.orden.empty()) {
         cache.entradas.erase(cache.orden.front()); 
         cache.orden.pop();

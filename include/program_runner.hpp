@@ -30,7 +30,9 @@ void llamarConteoArchivo();
 
 void llamarJuego(std::string &playerName);
 
+void llamarEstadisticasJuego();
 void llamarIndiceInvertido(const std::string &num_threads);
+void llamarEstadisticasJuego();
 void llamarAnalisisIndice();
 
 #endif

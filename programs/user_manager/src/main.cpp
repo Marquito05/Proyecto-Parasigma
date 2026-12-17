@@ -37,11 +37,11 @@ int main(int argc, char* argv[]) {
 
     int option = -1;
     while (option != 0) {
-        cout << "\n0) Salir \n1) Gestionar usuarios \n2) Gestionar perfiles\nIngresar opcion: ";
+        cout << "\n0) Salir \n1) Gestionar usuarios \n2) Gestionar perfiles\nIngresar opción: ";
         cin >> noskipws >> option;
         while (!cin || option <= -1 || option > 2) {
-            cout << "\nERROR! Ingresar valor numerico valido.";
-            cout << "\n0) Salir \n1) Gestionar usuarios \n2) Gestionar perfiles\nIngresar opcion: ";
+            cout << "\nERROR! Ingresar valor numérico válido.";
+            cout << "\n0) Salir \n1) Gestionar usuarios \n2) Gestionar perfiles\nIngresar opción: ";
             sanitizeStream();
             cin >> noskipws >> option;
         }

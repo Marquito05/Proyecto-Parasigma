@@ -13,7 +13,7 @@ bool leerArgumentos(int argc, char* argv[], Argumentos &a) {
     bool tieneU = false, tieneP = false, tieneF = false;
 
     if (argc < 2) {
-        std::cerr << "Error: faltan argumentos de ejecucion.\n";
+        std::cerr << "Error: faltan argumentos de ejecución.\n";
         mostrarUso(prog);
         return false;
     }
@@ -34,18 +34,18 @@ bool leerArgumentos(int argc, char* argv[], Argumentos &a) {
 
         const std::string valor = argv[++i];
         if (valor.empty()) {
-            std::cerr << "Error: el valor de " << flag << " esta vacio.\n";
+            std::cerr << "Error: el valor de " << flag << " está vacío.\n";
             return false;
         }
         if (valor == "-u" || valor == "-p" || valor == "-f") {
-            std::cerr << "Error: el argumento " << flag << " requiere un valor (se encontro '" << valor << "').\n";
+            std::cerr << "Error: el argumento " << flag << " requiere un valor (se encontró '" << valor << "').\n";
             mostrarUso(prog);
             return false;
         }
 
         bool &yaVisto = (flag == "-u") ? tieneU : (flag == "-p") ? tieneP : tieneF;
         if (yaVisto) {
-            std::cerr << "Error: el argumento " << flag << " esta repetido.\n";
+            std::cerr << "Error: el argumento " << flag << " está repetido.\n";
             return false;
         }
         yaVisto = true;

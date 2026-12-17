@@ -16,7 +16,7 @@ void menuFunction() {
         cin >> noskipws >> opcion;
 
         while (!std::cin) {
-            cout << "Ingrese un valor numerico!\n\n";
+            cout << "Ingrese un valor numérico!\n\n";
             cout << "     EVALUAR f(x) = x^2 + 2*x + 8       \n";
             cout << "";
             cout << "(1) Ingresar valor de x\n";
