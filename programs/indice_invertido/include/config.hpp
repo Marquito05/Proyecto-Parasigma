@@ -12,6 +12,6 @@ struct ConfigIndice {
 };
 
 // Lee las variables del .env y revisa que sean válidas. Retorna false si hay algún error.
-bool cargarConfiguracion(ConfigIndice &config);
+bool cargarConfiguracion(ConfigIndice &config, const std::string &num_threads);
 
 #endif

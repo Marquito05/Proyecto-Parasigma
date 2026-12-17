@@ -116,6 +116,7 @@ static void mostrarMenu(const std::string &user, const std::string &profile) {
               << "7) Conteo sobre archivo\n"
               << "8) Indice invertido\n"
               << "9) Buscador SistOpe\n"
+              << "11) Análisis de rendimiento del índice invertido\n"
               << "0) Salir\n"
               << "----------------------------------------\n"
               << "Ingresar opcion: ";
@@ -128,7 +129,7 @@ void mainMenu(const std::string &user_file, const std::string &profile_file, std
     while (option != 0) {
         mostrarMenu(user, profile);
         std::cin >> std::noskipws >> option;
-        while (!std::cin || option <= -1 || option > 9) {
+        while (!std::cin || option <= -1 || option > 11) {
             std::cout << "\nERROR! Ingresar valor numerico valido.";
             mostrarMenu(user, profile);
             sanitizeStream();
@@ -173,7 +174,7 @@ void mainMenu(const std::string &user_file, const std::string &profile_file, std
         else if (option == 7 && perms.find(option) == perms.end()) std::cout << "Usuario no tiene permisos para este modulo." << '\n';
 
         else if (option == 8 && perms.find(option) != perms.end()) {
-            llamarIndiceInvertido(); 
+            llamarIndiceInvertido(""); 
         }
         else if (option == 8 && perms.find(option) == perms.end()) std::cout << "Usuario no tiene permisos para este modulo." << '\n';
 
@@ -181,5 +182,10 @@ void mainMenu(const std::string &user_file, const std::string &profile_file, std
             llamarBuscador(); // ejecuta ./bin/buscador con system() (Entrega 4, problema 1)
         }
         else if (option == 9 && perms.find(option) == perms.end()) std::cout << "Usuario no tiene permisos para este modulo." << '\n';
+
+        else if (option == 11 && perms.find(option) != perms.end()) {
+            llamarAnalisisIndice(); 
+        }
+        else if (option == 11 && perms.find(option) == perms.end()) std::cout << "Usuario no tiene permisos para este modulo." << '\n';
     }
 }

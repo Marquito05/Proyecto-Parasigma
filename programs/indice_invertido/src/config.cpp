@@ -28,13 +28,16 @@ static bool carpetaExiste(const std::string &archivo) {
     return false;
 }
 
-bool cargarConfiguracion(ConfigIndice &config) {
+bool cargarConfiguracion(ConfigIndice &config, const std::string &num_threads) {
     // 1. Las cuatro variables deben estar en el .env
     bool ok = true;
     config.carpetaLibros = leerVariable("LIBROS_DIR", ok);
     config.archivoMapa = leerVariable("MAPA_LIBROS_FILE", ok);
     config.archivoIndice = leerVariable("INDICE_FILE", ok);
-    std::string threads = leerVariable("N_THREADS", ok);
+    
+    std::string threads;
+    if (!num_threads.empty()) threads = num_threads;
+    else threads = leerVariable("N_THREADS", ok);
     if (!ok) return false;
 
     // 2. N_THREADS debe ser un número entero entre 1 y MAX_THREADS.

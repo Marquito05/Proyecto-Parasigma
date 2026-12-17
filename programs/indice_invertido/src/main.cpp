@@ -49,12 +49,15 @@ void hiloTrabajador(int numero) {
     }
 }
 
-int main() {
+int main(int argc, char* argv[]) {
     std::cout << "\n===== CREAR ÍNDICE INVERTIDO =====\n";
+
+    std::string custom_thread="";
+    if (argc > 1) custom_thread = argv[1]; 
 
     // 1. Leer y validar las variables de entorno del .env
     ConfigIndice config;
-    if (!cargarConfiguracion(config)) return 1;
+    if (!cargarConfiguracion(config, custom_thread)) return 1;
 
     // 2. Revisar la carpeta de libros e identificar los libros que se van a procesar
     std::vector<Libro> libros;

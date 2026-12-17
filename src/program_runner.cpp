@@ -229,11 +229,31 @@ void llamarJuego(std::string &playerName) {
     ejecutarPrograma(protegerArgumento(programa) + " " + protegerArgumento(playerName));
 }
 
-void llamarIndiceInvertido() {
+void llamarIndiceInvertido(const std::string &num_threads) {
     // La ruta del programa se define en el .env
     std::string programa = leerVariableEnv("INDICE_PROGRAM");
     if (programa.empty()) {
         std::cout << "ERROR! Falta la variable INDICE_PROGRAM en el archivo .env.\n";
+        return;
+    }
+
+    if (!argumentoSeguro(programa)) {
+        std::cout << "ERROR! La ruta del .env no puede contener comillas simples (').\n";
+        return;
+    }
+
+    // Comando que se ejecuta:  './bin/indice_invertido'
+    ejecutarPrograma(protegerArgumento(programa) + " " + protegerArgumento(num_threads));
+
+    // Pausa para alcanzar a leer el resumen antes de que vuelva a aparecer el menu
+    std::cout << "\nIndice invertido creado con exito!\n";
+}
+
+void llamarAnalisisIndice() {
+    // La ruta del programa se define en el .env
+    std::string programa = leerVariableEnv("ANALISIS_INDICE_PROGRAM");
+    if (programa.empty()) {
+        std::cout << "ERROR! Falta la variable ANALISIS_INDICE_PROGRAM en el archivo .env.\n";
         return;
     }
 
