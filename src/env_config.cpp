@@ -5,7 +5,7 @@
 
 bool environmentVars(std::string &userFile, std::string &profileFile) {
     if (!std::filesystem::exists(".env")) {
-        std::cout << ".env no existe en path de ejecucion, porfavor cree un archivo .env.\n";
+        std::cout << ".env no existe en el path de ejecución, por favor cree un archivo .env.\n";
         return false;
     }
 
@@ -30,7 +30,7 @@ bool environmentVars(std::string &userFile, std::string &profileFile) {
     }
 
     if (userFile.empty() || profileFile.empty()) {
-        std::cout << "Variables de entorno no validas.\n";
+        std::cout << "Variables de entorno no válidas.\n";
         return false;
     }
 

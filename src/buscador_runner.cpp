@@ -24,7 +24,7 @@ static std::string variableObligatoria(const std::string &nombre, bool &ok) {
 }
 
 static void pausaMenu() {
-    std::cout << "\nPresione ENTER para volver al menu principal...";
+    std::cout << "\nPresione ENTER para volver al menú principal...";
     std::string pausa;
     getline(std::cin, pausa);
 }

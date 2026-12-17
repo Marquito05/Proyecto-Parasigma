@@ -23,17 +23,17 @@ bool isdigit_string(std::string s) {
 
 std::string toUpperString(std::string s) {
     for (auto &c : s) {
-        c = toupper((unsigned char)c);
+        c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
     }
     return s;
 }
 
 // Borra espacios de bordes de string
 std::string get_trimmed_string(std::string str) {
-    int s = str.find_first_not_of(" \t\n\r");
-    int e = str.find_last_not_of(" \t\n\r");
+    const std::string::size_type s = str.find_first_not_of(" \t\n\r");
+    const std::string::size_type e = str.find_last_not_of(" \t\n\r");
 
-    if (s != -1 && e != -1) return str.substr(s, e - s + 1);
+    if (s != std::string::npos && e != std::string::npos) return str.substr(s, e - s + 1);
     return "";
 }
 

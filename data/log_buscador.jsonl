@@ -8,3 +8,7 @@
 {"fecha_hora":"2026-12-15 17:56:09.821","pid":19548,"query":"computador","origen_respuesta":"CACHE","tiempo_cache_ms":0.0391,"tiempo_motor_ms":0,"tiempo_total_ms":0.162,"cantidad_resultados":0}
 {"fecha_hora":"2026-12-15 17:56:14.708","pid":19548,"query":"procesos","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0438,"tiempo_motor_ms":0,"tiempo_total_ms":0.2991,"cantidad_resultados":0}
 {"fecha_hora":"2026-12-15 17:56:18.725","pid":19548,"query":"computador","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0413,"tiempo_motor_ms":0,"tiempo_total_ms":0.2348,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-16 22:07:28.984","pid":437,"query":"computador","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0057,"tiempo_motor_ms":0.0186,"tiempo_total_ms":0.3721,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-16 22:07:28.985","pid":437,"query":"sistema","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0059,"tiempo_motor_ms":0.0177,"tiempo_total_ms":0.3287,"cantidad_resultados":3}
+{"fecha_hora":"2026-12-16 22:07:28.985","pid":437,"query":"computador","origen_respuesta":"CACHE","tiempo_cache_ms":0.0024,"tiempo_motor_ms":0,"tiempo_total_ms":0.1234,"cantidad_resultados":0}
+{"fecha_hora":"2026-12-16 22:07:28.986","pid":437,"query":"xyz123","origen_respuesta":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.0035,"tiempo_motor_ms":0.0114,"tiempo_total_ms":0.2864,"cantidad_resultados":0}

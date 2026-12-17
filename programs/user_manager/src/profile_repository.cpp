@@ -79,11 +79,11 @@ void gestionPerfiles(Perfil* &perfiles, int &perfil_size, User* &users, int &use
                      const string &PROFILEFILE, const string &USERFILE) {
     int option = -1;
     while (option != 0) {
-        cout << "\n0) Regresar \n1) Ingresar perfil \n2) Listar perfiles \n3) Eliminar perfil\nIngresar opcion: ";
+        cout << "\n0) Regresar \n1) Ingresar perfil \n2) Listar perfiles \n3) Eliminar perfil\nIngresar opción: ";
         cin >> noskipws >> option;
         while (!cin || option <= -1 || option > 3) {
-            cout << "\nERROR! Ingresar valor numerico valido.";
-            cout << "\n0) Regresar \n1) Ingresar perfil \n2) Listar perfiles \n3) Eliminar perfil\nIngresar opcion: ";
+            cout << "\nERROR! Ingresar valor numérico válido.";
+            cout << "\n0) Regresar \n1) Ingresar perfil \n2) Listar perfiles \n3) Eliminar perfil\nIngresar opción: ";
             sanitizeStream();
             cin >> noskipws >> option;
         }
@@ -107,7 +107,7 @@ void gestionPerfiles(Perfil* &perfiles, int &perfil_size, User* &users, int &use
 
             while (!isalpha_string(nameTrimmed) || nameTable.find(toUpperString(nameTrimmed)) != nameTable.end()) {
                 if (nameTrimmed == ".") break;
-                cout << "\nERROR! Solo letras (sin numeros/especiales) y no debe existir previamente.\n";
+                cout << "\nERROR! Solo letras (sin números/especiales) y no debe existir previamente.\n";
                 cout << "Ingrese nombre del perfil ('.' para cancelar): ";
                 getline(cin, newPerfil.name);
                 nameTrimmed = get_trimmed_string(newPerfil.name);
@@ -120,7 +120,7 @@ void gestionPerfiles(Perfil* &perfiles, int &perfil_size, User* &users, int &use
 
             newPerfil.name = toUpperString(nameTrimmed);
             cout << "Perfil: " << newPerfil.name << "\n";
-            cout << "A continuacion, ingrese numeros de permisos (-1 para terminar, '.' para cancelar completamente):\n";
+            cout << "A continuación, ingrese números de permisos (-1 para terminar, '.' para cancelar completamente):\n";
 
             string permInput;
             bool cancelado = false;
@@ -132,14 +132,14 @@ void gestionPerfiles(Perfil* &perfiles, int &perfil_size, User* &users, int &use
 
                 if (permInput == ".") {
                     cancelado = true;
-                    cout << "Ingreso de perfil cancelado. No se guardo nada.\n";
+                    cout << "Ingreso de perfil cancelado. No se guardó nada.\n";
                     break;
                 }
                 if (permInput == "-1") break;
 
                 bool esNumeroValido = !permInput.empty() && std::all_of(permInput.begin(), permInput.end(), ::isdigit);
                 if (!esNumeroValido) {
-                    cout << "ERROR! Ingrese un valor numerico >= 0, -1 para terminar o '.' para cancelar.\n";
+                    cout << "ERROR! Ingrese un valor numérico >= 0, -1 para terminar o '.' para cancelar.\n";
                     continue;
                 }
 

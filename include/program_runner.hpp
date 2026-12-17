@@ -32,4 +32,8 @@ void llamarJuego(std::string &playerName);
 
 void llamarIndiceInvertido();
 
+void llamarEstadisticasJuego();
+
+void llamarAnalisisRendimientoIndice();
+
 #endif

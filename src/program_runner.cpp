@@ -4,8 +4,8 @@
 
 #include <iostream>
 #include <string>
-#include <cstdlib> // system()
-#include <sys/wait.h> // WIFSEXITED, WEXITSTATUS
+#include <cstdlib> 
+#include <sys/wait.h>
 
 /* Rodea el argumento con comillas simples: texto -> 'texto'
  Dentro de comillas simples la shell NO interpreta caracteres especiales (; | & $ > espacios, etc.),
@@ -93,14 +93,14 @@ void llamarMultiplicador(const std::string &usuario, const std::string &perfil) 
     std::string rutaA, rutaB, separador;
 
     std::cout << "\n=== MULTIPLICAR MATRICES ===\n";
-    std::cout << "Cada archivo debe tener una fila de la matriz por linea, con los numeros separados por el separador.\n";
-    std::cout << "Para cancelar, deje un dato vacio y presione ENTER.\n\n";
+    std::cout << "Cada archivo debe tener una fila de la matriz por línea, con los números separados por el separador.\n";
+    std::cout << "Para cancelar, deje un dato vacío y presione ENTER.\n\n";
 
     std::cout << "Ruta del archivo de la matriz A: ";
     getline(std::cin, rutaA);
     rutaA = get_trimmed_string(rutaA);
     if (rutaA.empty()) {
-        std::cout << "Operacion cancelada.\n";
+        std::cout << "Operación cancelada.\n";
         return;
     }
 
@@ -108,7 +108,7 @@ void llamarMultiplicador(const std::string &usuario, const std::string &perfil) 
     getline(std::cin, rutaB);
     rutaB = get_trimmed_string(rutaB);
     if (rutaB.empty()) {
-        std::cout << "Operacion cancelada.\n";
+        std::cout << "Operación cancelada.\n";
         return;
     }
 
@@ -116,14 +116,14 @@ void llamarMultiplicador(const std::string &usuario, const std::string &perfil) 
     getline(std::cin, separador);
     separador = get_trimmed_string(separador);
     if (separador.empty()) {
-        std::cout << "Operacion cancelada.\n";
+        std::cout << "Operación cancelada.\n";
         return;
     }
 
     // Proteger la integridad del sistema: se rechaza cualquier dato con comillas simples
     if (!argumentoSeguro(programa) || !argumentoSeguro(rutaA) || !argumentoSeguro(rutaB) || 
         !argumentoSeguro(separador) || !argumentoSeguro(usuario) || !argumentoSeguro(perfil)) {
-        std::cout << "ERROR! Los datos no pueden contener comillas simples ('). Operacion cancelada.\n";
+        std::cout << "ERROR! Los datos no pueden contener comillas simples ('). Operación cancelada.\n";
         return;
     }
 
@@ -135,7 +135,7 @@ void llamarMultiplicador(const std::string &usuario, const std::string &perfil) 
     ejecutarPrograma(comando);
 
     // Pausa para alcanzar a leer el resultado antes de que vuelva a aparecer el menú
-    std::cout << "\nPresione ENTER para volver al menu principal...";
+    std::cout << "\nPresione ENTER para volver al menú principal...";
     std::string pausa;
     getline(std::cin, pausa);
 }
@@ -185,7 +185,7 @@ void llamarConteoTexto(const std::string &archivo) {
     }
 
     if (!argumentoSeguro(programa) || !argumentoSeguro(archivo)) {
-        std::cout << "ERROR! Las rutas no pueden estar vacias ni contener comillas simples (').\n";
+        std::cout << "ERROR! Las rutas no pueden estar vacías ni contener comillas simples (').\n";
         return;
     }
 
@@ -246,7 +246,51 @@ void llamarIndiceInvertido() {
     ejecutarPrograma(protegerArgumento(programa));
 
     // Pausa para alcanzar a leer el resumen antes de que vuelva a aparecer el menu
-    std::cout << "\nPresione ENTER para volver al menu principal...";
+    std::cout << "\nPresione ENTER para volver al menú principal...";
+    std::string pausa;
+    getline(std::cin, pausa);
+}
+
+void llamarEstadisticasJuego() {
+        std::string script = leerVariableEnv("ESTADISTICAS_JUEGO_SCRIPT");
+        if (script.empty()) {
+            std::cout << "ERROR! Falta la variable ESTADISTICAS_JUEGO_SCRIPT en el archivo .env.\n";
+            return;
+        }
+
+        if (!argumentoSeguro(script)) {
+            std::cout << "ERROR! La ruta del .env no puede contener comillas simples (').\n";
+            return;
+        }
+
+        #ifdef _WIN32
+            std::string comando = "python " + protegerArgumento(script);
+        #else
+            std::string comando = "python3 " + protegerArgumento(script);
+        #endif
+
+        ejecutarPrograma(comando);
+
+        std::cout << "\nPresione ENTER para volver al menú principal...";
+        std::string pausa;
+        getline(std::cin, pausa);
+}
+
+void llamarAnalisisRendimientoIndice() {
+    std::string programa = leerVariableEnv("COORDINADOR_RENDIMIENTO_PROGRAM");
+    if (programa.empty()) {
+        std::cout << "ERROR! Falta la variable COORDINADOR_RENDIMIENTO_PROGRAM en el archivo .env.\n";
+        return;
+    }
+
+    if (!argumentoSeguro(programa)) {
+        std::cout << "ERROR! La ruta del .env no puede contener comillas simples (').\n";
+        return;
+    }
+
+    ejecutarPrograma(protegerArgumento(programa));
+
+    std::cout << "\nPresione ENTER para volver al menú principal...";
     std::string pausa;
     getline(std::cin, pausa);
 }

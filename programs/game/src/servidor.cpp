@@ -1,11 +1,12 @@
-#include <cstring>      // strerror
-#include <netinet/in.h> // sockaddr, sin, addr, etc
-#include <unistd.h>     // close
-#include <thread>       // this_thread
-#include <fcntl.h>      // F_GETFL, F_SETFL, O_NONBLOCK, etc
+#include <cstring>      
+#include <netinet/in.h> 
+#include <unistd.h>     
+#include <thread>       
+#include <fcntl.h>      
 
 #include <fstream>
 #include <ctime>
+#include <cstdlib>
 
 
 #include "../../../include/utils.hpp"
@@ -20,20 +21,31 @@ struct Jugador {
     int equipo;
 };
 
-void write_log(const std::string& jugador, const std::string& equipo, const std::string& accion, const std::string& info = "") {
-    std::ofstream fout("game_log.txt", std::ios::app);
-    if (!fout.is_open()) return;
+static int g_id_partida = 0;
 
-    // Get current date and time
+static std::string get_game_log_path() {
+    const char* env_path = std::getenv("GAME_LOG_FILE");
+    if (env_path != nullptr && env_path[0] != '\0') {
+        return std::string(env_path);
+    }
+    return "game_log.txt";
+}
+
+void write_log(const std::string& jugador, const std::string& equipo, const std::string& accion, const std::string& info = "") {
+    std::string log_path = get_game_log_path();
+    std::ofstream fout(log_path, std::ios::app);
+    if (!fout.is_open()) return;
     std::time_t now = std::time(nullptr);
     char buf[100];
     std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
+    std::string valor = info.empty() ? "-" : info;
 
-    fout << buf << ";" << jugador << ";" << equipo << ";" << accion;
-    if (!info.empty()) {
-        fout << ";" << info;
-    }
-    fout << "\n";
+    fout << g_id_partida << ";"
+         << buf << ";"
+         << jugador << ";"
+         << equipo << ";"
+         << accion << ";"
+         << valor << "\n";
     fout.close();
 }
 
@@ -60,19 +72,29 @@ void broadcast_roster(const std::vector<Jugador>& jugadores, int total_jugadores
 void servidor(const int &num_jugadores, const int &num_por_equipos, const int &tablero_meta, 
     const int &caras_dado, const int &rondas, const int &port) {
 
-    std::ofstream log("game_log.txt", std::ios::out);
-    log.close();
+    g_id_partida++;
+    {
+        std::string log_path = get_game_log_path();
+        std::ifstream fin(log_path);
+        bool is_empty = !fin.good() || fin.peek() == std::ifstream::traits_type::eof();
+        fin.close();
+
+        std::ofstream log(log_path, std::ios::app);
+        if (log.is_open() && is_empty) {
+            log << "id_partida;fecha_hora;jugador;equipo;accion;valor\n";
+        }
+        log.close();
+    }
 
     std::cout << "going into server.\n";
-    // game conditions
+
     srand(static_cast<unsigned int>(time(nullptr)));
 
     int total_jugadores = num_jugadores;
     std::string ganador = "";
     int ronda = 1;
 
-    //server init
-    const int puerto = port == 0 ? 9090 : port; //sets port | default port
+    const int puerto = port == 0 ? 9090 : port; 
     const int servidor = socket(AF_INET, SOCK_STREAM, 0);
 
     std::cout << "puerto: " << puerto << '\n';
@@ -86,12 +108,6 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
     direccion.sin_family = AF_INET;
     direccion.sin_addr.s_addr = htonl(INADDR_ANY);
     direccion.sin_port = htons(static_cast<uint16_t>(puerto));
-
-    //cout << "AF_INET " << AF_INET << endl;
-    //cout << "sin_family " <<  direccion.sin_family << endl;
-    //cout << "sin_addr.s_addr " << direccion.sin_addr.s_addr << endl;
-    //cout << "sin_port " << direccion.sin_port << endl;
-    
 
     if (servidor == -1 
         || bind(servidor, reinterpret_cast<sockaddr*>(&direccion), sizeof(direccion)) == -1 
@@ -133,7 +149,6 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
             }
 
 
-            // CHECK FOR DUPLICATE NAMES
             bool already_connected = false;
             for (const auto& existing : jugadores) {
                 if (existing.nombre == clientName) {
@@ -166,7 +181,6 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
             state_changed = true;
         }
 
-        //monitor disconnects
         for (auto it=jugadores.begin(); it != jugadores.end();) {
             char checkBuf;
             ssize_t res = recv(it->socket, &checkBuf, 1, MSG_PEEK | MSG_DONTWAIT);
@@ -194,7 +208,6 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
 
 
 
-    // assign to teams
     std::vector<std::vector<Jugador>> equipos;
     int current_team_id = 1;
     std::vector<Jugador> current_team_bucket;
@@ -215,7 +228,6 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
 
     write_log("Servidor", "Sistema", "INICIO_PARTIDA", "Partida iniciada con " + std::to_string(jugadores.size()) + " jugadores en " + std::to_string(equipos.size()) + " equipos.");
 
-    // Broadcast team composition to every player
     for (size_t t = 0; t < equipos.size(); t++) {
         std::string team_info = "\n--- CONFIRMACIÓN DE EQUIPO ---\nPerteneces al Equipo " + std::to_string(t + 1) + "\nIntegrantes:\n";
         for (const auto& member : equipos[t]) {
@@ -232,17 +244,15 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
     total_jugadores = num;
 
     char buffer[256];
-    int cycle = 0;
     std::string message, msg;
 
-    message = "\nLlendo a ronda " + std::to_string(ronda) + " de " + std::to_string(rondas) + "\n.";
+    message = "\nYendo a ronda " + std::to_string(ronda) + " de " + std::to_string(rondas) + ".\n";
     for (Jugador &jug : jugadores) send(jug.socket, message.c_str(), message.length(), MSG_NOSIGNAL);
 
     size_t team_idx=0;
     size_t team_number;
     int team_points, lanzamiento;
 
-    // SERVER LOOP
     while (true) {
         if (equipos.empty()) {
             std::cout << "[SERVER] Closing..." << '\n';
@@ -277,8 +287,8 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
                 }
                 send(equipos[team_idx][member].socket, msg.c_str(), msg.length(), MSG_NOSIGNAL);
             }
-        
-            // check in case of disconnect
+            
+            write_log(active_player.nombre, equipo_nombre, "INICIO_TURNO_JUGADOR", "1");
             const ssize_t n = recv(active_player.socket, buffer, sizeof(buffer)-1, 0);
             if (n <= 0) {
                 std::cout << "[SERVER] " << active_player.nombre << " disconnected during turn." << '\n';
@@ -305,7 +315,7 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
             puntajes_equipos[team_idx] += lanzamiento;
 
             write_log(active_player.nombre, equipo_nombre, "LANZA_DADO", std::to_string(lanzamiento));
-            write_log(active_player.nombre, equipo_nombre, "AVANZA", std::to_string(lanzamiento) + ";" + std::to_string(puntajes_equipos[team_idx]));
+            write_log(active_player.nombre, equipo_nombre, "AVANZA", std::to_string(lanzamiento) + "|" + std::to_string(puntajes_equipos[team_idx]));
 
             std::string roll_notice = "¡Jugador " + active_player.nombre + " lanzó el dado y cayó en: " + std::to_string(lanzamiento) + "!\n";
             for (const auto& member : equipos[team_idx]) {
@@ -315,8 +325,6 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
 
         if (equipos.empty()) break;
 
-
-        // Mensaje global
         std::string team_summary = "[RESUMEN DE TURNO] El Equipo " + std::to_string(team_number) + 
                              " sumo " + std::to_string(team_points) + " puntos en este turno." +
                              "\nPuntaje Total del Equipo " + std::to_string(team_number) + ": " + 
@@ -329,42 +337,25 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
             }
         }
 
-
-        // Winning condition
         if (puntajes_equipos[team_idx] >= tablero_meta) {
-            for (const auto& member : equipos[team_idx])
+            for (const auto& member : equipos[team_idx]) {
                 write_log(member.nombre, equipo_nombre, "GANA");
-
-            ronda++;
-
-            if (ronda > rondas) {
-                message = "\n¡FIN DE RONDA! EL GANADOR ES EL EQUIPO " + std::to_string(team_number) + 
-                          "\n¡FIN DEL JUEGO! Cerrando conexión...\n\n";
-
-                write_log("Servidor", equipo_nombre, "TERMINO_PARTIDA", "Juego finalizado. Ganador definitivo: Equipo " + std::to_string(team_number));
-
-                for (const auto& t_list : equipos) {
-                    for (const auto& member : t_list) {
-                        send(member.socket, message.c_str(), message.length(), MSG_NOSIGNAL);
-                        close(member.socket);
-                    }
-                }
-                close(servidor);
-                break;              
-            } else {
-                fill(puntajes_equipos.begin(), puntajes_equipos.end(), 0);
-                message = "\n¡FIN DE RONDA! EL GANADOR ES EL EQUIPO " + std::to_string(team_number) + 
-                          "\nLlendo a ronda " + std::to_string(ronda) + " de " + std::to_string(rondas) + "\n\n";
-                
-                write_log("Servidor", "Sistema", "MODIFICACION_ESTADO", "Inicia ronda " + std::to_string(ronda));
-                for (const auto& t_list : equipos) {
-                    for (const auto& member : t_list) {
-                        send(member.socket, message.c_str(), message.length(), MSG_NOSIGNAL);
-                    }
-                }
-                team_idx = 0;
-                continue;
             }
+
+            message = "\n¡FIN DEL JUEGO! EL GANADOR ES EL EQUIPO " + std::to_string(team_number) +
+                      "\nCerrando conexión...\n\n";
+
+            write_log("Servidor", equipo_nombre, "TERMINO_PARTIDA",
+                      "Juego finalizado. Ganador: Equipo " + std::to_string(team_number));
+
+            for (const auto& t_list : equipos) {
+                for (const auto& member : t_list) {
+                    send(member.socket, message.c_str(), message.length(), MSG_NOSIGNAL);
+                    close(member.socket);
+                }
+            }
+            close(servidor);
+            break;
         }
 
         if (team_idx >= equipos.size()-1) team_idx=0;
@@ -375,7 +366,6 @@ void servidor(const int &num_jugadores, const int &num_por_equipos, const int &t
 
 
 void crearServidor(const std::string &playerName) {
-    // game conditions
     int num_jugadores, num_por_equipo, tablero_meta, caras_dado, rondas, port;
     std::string IP; 
 
@@ -461,11 +451,11 @@ void crearServidor(const std::string &playerName) {
         IP = get_trimmed_string(IP);
     }
 
-
-    std::thread serverThread(servidor, num_jugadores, num_por_equipo, tablero_meta, caras_dado, rondas, port);
+    int puerto_efectivo = (port == 0) ? 9090 : port;
+    std::thread serverThread(servidor, num_jugadores, num_por_equipo, tablero_meta, caras_dado, rondas, puerto_efectivo);
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
-    cliente(IP, port, playerName);
+    cliente(IP, puerto_efectivo, playerName);
 
     if (serverThread.joinable()) serverThread.join();
 

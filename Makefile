@@ -23,7 +23,7 @@ OBJECTS = $(OUT_DIR)/env_config.o $(OUT_DIR)/utils.o $(OUT_DIR)/menu_repository.
 EXECUTABLE = $(BIN_DIR)/$(EXEC)
 
 all: $(EXECUTABLE) $(BIN_DIR)/user_admin $(BIN_DIR)/matrix_multiplier $(BIN_DIR)/palindromo $(BIN_DIR)/funcion_fx $(BIN_DIR)/conteo $(BIN_DIR)/game $(BIN_DIR)/indice_invertido \
-     $(BIN_DIR)/buscador $(BIN_DIR)/cache $(BIN_DIR)/motor_busqueda
+     $(BIN_DIR)/buscador $(BIN_DIR)/cache $(BIN_DIR)/motor_busqueda $(BIN_DIR)/coordinador_rendimiento
 
 # Incluir submodulos
 include programs/user_manager/rules.mk
@@ -37,11 +37,12 @@ include programs/indice_invertido/rules.mk
 include programs/buscador/rules.mk
 include programs/cache/rules.mk
 include programs/motor_busqueda/rules.mk
+include programs/coordinador_rendimiento/rules.mk
 
 # Compilar el ejecutable principal enlazando los objetos y main.cpp directamente
 # (main.cpp es prerrequisito para que se recompile cuando cambie)
 $(EXECUTABLE): $(OBJECTS) $(MAIN) | $(BIN_DIR)
-	$(CXX) $(OBJECTS) -o $@ $(MAIN) -I$(INC_DIR)
+	$(CXX) $(CXXFLAGS) $(OBJECTS) -o $@ $(MAIN)
 
 # Regla para compilar cada archivo .cpp en su correspondiente .o
 $(OUT_DIR)/%.o: $(SRC_DIR)/%.cpp | $(OUT_DIR)

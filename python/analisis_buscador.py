@@ -9,14 +9,14 @@ Cada línea del log es un objeto JSON (JSONL) escrito por el BUSCADOR, por ejemp
     {"fecha_hora":"2026-12-14 16:30:05.123","pid":15234,"query":"anillo rojo",
      "origen_respuesta":"CACHE","tiempo_cache_ms":0.28,"tiempo_motor_ms":0,
      "tiempo_total_ms":0.45,"cantidad_resultados":3}
-
-VERSIÓN PROVISORIA: la lectura del log ya está lista. La PARTE 2 debe generar el gráfico de
-comparación de tiempos (CACHE vs MOTOR_BUSQUEDA) y guardarlo como PNG en la carpeta indicada
-(ver programs/cache/PARTE2.md).
 """
 import json
 import os
 import sys
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 
 def leer_log(ruta_log):
@@ -34,6 +34,88 @@ def leer_log(ruta_log):
     return registros
 
 
+def generar_grafico(registros, carpeta):
+    """Genera un gráfico comparando tiempos reales entre MOTOR_BUSQUEDA (MISS) y CACHE (HIT)."""
+    por_consulta = {}
+    orden_consultas = []
+    total_hits = 0
+
+    for reg in registros:
+        query = str(reg.get("query", "")).strip()
+        origen = str(reg.get("origen_respuesta", "")).strip()
+        try:
+            tiempo_total = float(reg.get("tiempo_total_ms", 0.0))
+        except (TypeError, ValueError):
+            continue
+
+        if not query:
+            continue
+
+        if query not in por_consulta:
+            por_consulta[query] = {"MOTOR_BUSQUEDA": [], "CACHE": []}
+            orden_consultas.append(query)
+
+        if origen == "CACHE":
+            por_consulta[query]["CACHE"].append(tiempo_total)
+            total_hits += 1
+        elif origen == "MOTOR_BUSQUEDA":
+            por_consulta[query]["MOTOR_BUSQUEDA"].append(tiempo_total)
+
+    if not orden_consultas:
+        print("Aviso: el log no contiene consultas válidas para graficar.")
+        return None
+
+    if total_hits == 0:
+        print("Aviso: no se encontraron respuestas desde CACHE (HIT) en el log; se graficarán los tiempos registrados.")
+
+    etiquetas = []
+    tiempos_motor = []
+    tiempos_cache = []
+
+    for q in orden_consultas:
+        etiqueta = q if len(q) <= 18 else q[:15] + "..."
+        etiquetas.append(etiqueta)
+        vals_motor = por_consulta[q]["MOTOR_BUSQUEDA"]
+        vals_cache = por_consulta[q]["CACHE"]
+        tiempos_motor.append(sum(vals_motor) / len(vals_motor) if vals_motor else 0.0)
+        tiempos_cache.append(sum(vals_cache) / len(vals_cache) if vals_cache else 0.0)
+
+    os.makedirs(carpeta, exist_ok=True)
+    ruta_salida = os.path.join(carpeta, "rendimiento_buscador.png")
+
+    x = list(range(len(etiquetas)))
+    ancho = 0.36
+
+    fig, ax = plt.subplots(figsize=(max(8, len(etiquetas) * 1.4), 5))
+    barras_motor = ax.bar([i - ancho / 2 for i in x], tiempos_motor, width=ancho, label="Motor (MISS)", color="#1f77b4")
+    barras_cache = ax.bar([i + ancho / 2 for i in x], tiempos_cache, width=ancho, label="Caché (HIT)", color="#ff7f0e")
+
+    for barra in barras_motor:
+        h = barra.get_height()
+        if h > 0:
+            ax.annotate(f"{h:.2f}", (barra.get_x() + barra.get_width() / 2, h),
+                        textcoords="offset points", xytext=(0, 4), ha="center", fontsize=8)
+
+    for barra in barras_cache:
+        h = barra.get_height()
+        if h > 0:
+            ax.annotate(f"{h:.2f}", (barra.get_x() + barra.get_width() / 2, h),
+                        textcoords="offset points", xytext=(0, 4), ha="center", fontsize=8)
+
+    ax.set_title("Rendimiento del buscador: Motor vs Caché")
+    ax.set_xlabel("Consulta")
+    ax.set_ylabel("Tiempo total (ms)")
+    ax.set_xticks(x)
+    ax.set_xticklabels(etiquetas, rotation=20, ha="right")
+    ax.legend()
+    ax.grid(True, axis="y", linestyle="--", alpha=0.4)
+
+    plt.tight_layout()
+    plt.savefig(ruta_salida, dpi=150)
+    plt.close(fig)
+    return ruta_salida
+
+
 def main():
     if len(sys.argv) != 3:
         print("Uso: python3 analisis_buscador.py <log_buscador.jsonl> <carpeta_graficos>")
@@ -47,10 +129,13 @@ def main():
     registros = leer_log(ruta_log)
     print(f"Registros leídos del log: {len(registros)}")
 
-    # PARTE 2: con 'registros', generar el gráfico de comparación de tiempos reales (CACHE vs
-    # MOTOR_BUSQUEDA) usando matplotlib, crear la carpeta con os.makedirs(carpeta, exist_ok=True)
-    # y guardar la imagen PNG ahí (sin mostrarla por pantalla).
-    print("PARTE 2 pendiente: todavía no se genera el gráfico.")
+    if not registros:
+        print("Aviso: el log está vacío, no se generó gráfico.")
+        return 0
+
+    ruta_png = generar_grafico(registros, carpeta)
+    if ruta_png:
+        print(f"Gráfico de rendimiento guardado en: {ruta_png}")
     return 0
 
 

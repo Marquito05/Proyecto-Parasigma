@@ -109,7 +109,7 @@ int leerMatriz(const string &ruta, char separador, Matriz &matriz) {
             string elemento = quitarEspacios(elementos[j]);
 
             if (!esNumero(elemento)) {
-                cout << "ERROR! Archivo " << ruta << ", linea " << numeroLinea << ": el elemento '" << elemento << "' no es un número válido.\n";
+                cout << "ERROR! Archivo " << ruta << ", línea " << numeroLinea << ": el elemento '" << elemento << "' no es un número válido.\n";
                 cout << "Revise que el separador sea '" << separador << "', que no sobren separadores y que los decimales usen punto (ej: 2.5).\n";     
             }
 
@@ -141,7 +141,7 @@ int leerMatriz(const string &ruta, char separador, Matriz &matriz) {
     archivo.close();
 
     if (matriz.filas == 0) {
-        cout << "ERROR! El archivo " << ruta << " esta vacío, no contiene ninguna matriz.\n";
+        cout << "ERROR! El archivo " << ruta << " está vacío, no contiene ninguna matriz.\n";
         return ERROR_FORMATO;
     }
     return EXITO;

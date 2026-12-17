@@ -20,7 +20,7 @@ int main(int argc, char* argv[]) {
         if (!environmentVars(USER_FILE, PROFILE_FILE)) return 1;
 
         if (!userProfileSearch(USER_FILE, PROFILE_FILE, args.usuario, args.password, perms, profile)) {
-            cerr << "\nERROR: autenticacion fallida (usuario, password o perfil invalido).\n";
+            cerr << "\nERROR: autenticación fallida (usuario, password o perfil inválido).\n";
             return 1;
         }
         mainMenu(USER_FILE, PROFILE_FILE, perms, args.usuario, profile, args.archivo);

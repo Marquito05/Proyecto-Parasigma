@@ -39,7 +39,7 @@ bool userProfileSearch(const std::string &user_file, const std::string &profile_
         if (!getline(st, token, ',')) continue; //password
         if (token == password) pswd = password;
         else { // caso: usuario valido pero contraseña invalida (usuarios no se pueden repetir)
-            std::cout << "Usuario y/o contraseña invalidos.";
+            std::cout << "Usuario y/o contraseña inválidos.";
             return false;
         }
 
@@ -102,7 +102,7 @@ bool userProfileSearch(const std::string &user_file, const std::string &profile_
 
 static void mostrarMenu(const std::string &user, const std::string &profile) {
     std::cout << "\n========================================\n"
-              << "          MENU PRINCIPAL - SistOpe\n"
+              << "         MENÚ PRINCIPAL - SistOpe\n"
               << "========================================\n"
               << "Usuario: " << user << "\n"
               << "Perfil:  " << profile << "\n"
@@ -110,15 +110,17 @@ static void mostrarMenu(const std::string &user, const std::string &profile) {
               << "1) Administrar usuarios y perfiles\n"
               << "2) Multiplicar matrices NxM\n"
               << "3) Juego\n"
-              << "4) Es palindromo?\n"
+              << "4) ¿Es palíndromo?\n"
               << "5) Calcular f(x) = x*x + 2x + 8\n"
               << "6) Conteo sobre texto (archivo -f)\n"
               << "7) Conteo sobre archivo\n"
-              << "8) Indice invertido\n"
+              << "8) Índice invertido\n"
               << "9) Buscador SistOpe\n"
+              << "10) Estadísticas del juego multiplayer\n"
+              << "11) Análisis de rendimiento del índice invertido\n"
               << "0) Salir\n"
               << "----------------------------------------\n"
-              << "Ingresar opcion: ";
+              << "Ingresar opción: ";
 }
 
 void mainMenu(const std::string &user_file, const std::string &profile_file, std::map<int, bool> &perms,
@@ -128,8 +130,8 @@ void mainMenu(const std::string &user_file, const std::string &profile_file, std
     while (option != 0) {
         mostrarMenu(user, profile);
         std::cin >> std::noskipws >> option;
-        while (!std::cin || option <= -1 || option > 9) {
-            std::cout << "\nERROR! Ingresar valor numerico valido.";
+        while (!std::cin || option <= -1 || option > 11) {
+            std::cout << "\nERROR! Ingresar valor numérico válido.";
             mostrarMenu(user, profile);
             sanitizeStream();
             std::cin >> std::noskipws >> option;
@@ -138,7 +140,7 @@ void mainMenu(const std::string &user_file, const std::string &profile_file, std
         sanitizeStream();
         //std::cout << "option: " << option << "\n";
         if (option == 1 && perms.find(option) != perms.end()) {
-            llamarAdminUsuarios(user_file, profile_file); // ejecuta ./bin/user_admin con system()
+            llamarAdminUsuarios(user_file, profile_file); 
         }
         else if (option == 1 && perms.find(option) == perms.end()) std::cout << "Usuario no tiene permisos para este modulo." << '\n';
 
@@ -180,6 +182,14 @@ void mainMenu(const std::string &user_file, const std::string &profile_file, std
         else if (option == 9 && perms.find(option) != perms.end()) {
             llamarBuscador(); // ejecuta ./bin/buscador con system() (Entrega 4, problema 1)
         }
-        else if (option == 9 && perms.find(option) == perms.end()) std::cout << "Usuario no tiene permisos para este modulo." << '\n';
+        else if (option == 10 && perms.find(option) != perms.end()) {
+            llamarEstadisticasJuego();
+        }
+        else if (option == 11 && perms.find(option) != perms.end()) {
+            llamarAnalisisRendimientoIndice();
+        }
+        else if (option == 11 && perms.find(option) == perms.end()) {
+            std::cout << "Usuario no tiene permisos para este modulo." << '\n';
+        }
     }
 }

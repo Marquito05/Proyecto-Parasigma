@@ -1,7 +1,7 @@
-#include <arpa/inet.h>  //AF_INET, SOCK_STREAM, etc
-#include <cerrno>       // errno
-#include <unistd.h>     // close
-#include <cstring>      // strerror
+#include <arpa/inet.h>  
+#include <cerrno>       
+#include <unistd.h>     
+#include <cstring>      
 
 #include "../../../include/utils.hpp"
 #include <iostream>
@@ -19,11 +19,21 @@ void cliente(const std::string &IP, const int &port, const std::string &playerNa
     direccion.sin_family = AF_INET;
     direccion.sin_port = htons(static_cast<uint16_t>(puerto));
 
-    if (cliente == -1 
-        || inet_pton(AF_INET, IP.c_str(), &direccion.sin_addr) != 1 
-        || connect(cliente, reinterpret_cast<sockaddr*>(&direccion), sizeof(direccion)) == -1) {
+    if (cliente == -1) {
+        std::cerr << "Error al crear socket: " << strerror(errno) << '\n';
+        return;
+    }
+
+    const int ipStatus = inet_pton(AF_INET, IP.c_str(), &direccion.sin_addr);
+    if (ipStatus != 1) {
+        std::cerr << "Error al conectar: IP '" << IP << "' no es una dirección IPv4 válida.\n";
+        close(cliente);
+        return;
+    }
+
+    if (connect(cliente, reinterpret_cast<sockaddr*>(&direccion), sizeof(direccion)) == -1) {
         std::cerr << "Error al conectar: " << strerror(errno) << '\n';
-        if (cliente != -1) close(cliente);
+        close(cliente);
         return;
     }
 
