@@ -1,8 +1,8 @@
 # Lee el log CSV del coordinador (ID,Inicio,Termino,Threads,Libros,Tiempo_s) y genera 3 graficos PNG.
 # Variables del .env (ejecutar desde la raiz del proyecto):
-#   LOG_INDICE        carpeta del log (contiene log_ejecuciones.csv) o el .csv mismo
-#   GRAFICOS_INDICE   carpeta donde se guardan los PNG
-# Si las carpetas no existen, se crean.
+#   PATH_LOG_INDICE        carpeta del log (contiene log_ejecuciones.csv) o el .csv mismo
+#   PATH_GRAFICOS_INDICE   carpeta donde se guardan los PNG
+# Las carpetas deben existir: si no, el programa termina con error.
 import csv
 import os
 
@@ -45,27 +45,27 @@ def grafico(x, y, titulo, ylabel, ruta, ideal=False):
 
 
 # Rutas desde el .env
-log = leer_env("LOG_INDICE")
-carpeta = leer_env("GRAFICOS_INDICE")
+log = leer_env("PATH_LOG_INDICE")
+carpeta = leer_env("PATH_GRAFICOS_INDICE")
 
 if carpeta is None:
-    print("ERROR! Defina GRAFICOS_INDICE en el .env")
+    print("ERROR! Defina PATH_GRAFICOS_INDICE en el .env")
     exit(1)
 
 if log is None:
-    print("ERROR! Defina LOG_INDICE en el .env")
+    print("ERROR! Defina PATH_LOG_INDICE en el .env")
     exit(1)
 if not log.endswith(".csv"):  # si es una carpeta, el log esta dentro
     log = os.path.join(log, "log_ejecuciones.csv")
 
-# Crear las carpetas si no existen (con las carpetas intermedias, ej: data/resultados/analisis_indice)
+# Las carpetas deben existir
+if not os.path.isdir(carpeta):
+    print("ERROR! No existe la carpeta de graficos:", carpeta)
+    exit(1)
+
 carpeta_log = os.path.dirname(log)
-try:
-    os.makedirs(carpeta, exist_ok=True)
-    if carpeta_log != "":
-        os.makedirs(carpeta_log, exist_ok=True)
-except OSError as error:
-    print("ERROR! No se pudo crear una carpeta -", error)
+if carpeta_log != "" and not os.path.isdir(carpeta_log):
+    print("ERROR! No existe la carpeta del log:", carpeta_log)
     exit(1)
 
 # Leer el log

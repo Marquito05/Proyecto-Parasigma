@@ -31,11 +31,11 @@ int main() {
     // Configuración desde el .env
     string programa = leerVariableEnv("INDICE_PROGRAM");
     string carpetaLibros = leerVariableEnv("LIBROS_DIR");
-    string carpetaLog = leerVariableEnv("LOG_INDICE");
-    string scriptPython = leerVariableEnv("PY_INDICE_ANALISIS");
+    string carpetaLog = leerVariableEnv("PATH_LOG_INDICE");
+    string scriptPython = leerVariableEnv("PATH_PYTHON_INDICE");
 
     if (programa.empty() || carpetaLibros.empty() || carpetaLog.empty() || scriptPython.empty()) {
-        cerr << "ERROR! Faltan variables en el .env (INDICE_PROGRAM, LIBROS_DIR, LOG_MOTOR, PY_MOTOR_ANALISIS)\n";
+        cerr << "ERROR! Faltan variables en el .env (INDICE_PROGRAM, LIBROS_DIR, PATH_LOG_INDICE, PATH_PYTHON_INDICE)\n";
         return 1;
     }
     if (!filesystem::is_regular_file(scriptPython)) {

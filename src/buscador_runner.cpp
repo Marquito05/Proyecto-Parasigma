@@ -115,7 +115,7 @@ static bool validarArchivo(const std::string &variable, const std::string &descr
 // Se ejecuta automáticamente desde C++ al cerrar el buscador.
 static void llamarAnalisisBuscador() {
     bool ok = true;
-    std::string script = variableObligatoria("PATH_ANALISIS_BUSCADOR", ok);
+    std::string script = variableObligatoria("PATH_PYTHON_BUSCADOR", ok);
     std::string rutaLog = variableObligatoria("PATH_LOG_BUSCADOR", ok);
     std::string carpeta = variableObligatoria("PATH_GRAFICOS_BUSCADOR", ok);
     if (!ok) return;

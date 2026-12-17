@@ -117,6 +117,7 @@ static void mostrarMenu(const std::string &user, const std::string &profile) {
               << "8) Indice invertido\n"
               << "9) Buscador SistOpe\n"
               << "11) Análisis de rendimiento del índice invertido\n"
+              << "12) Generar grafico de busquedas\n" 
               << "0) Salir\n"
               << "----------------------------------------\n"
               << "Ingresar opcion: ";
